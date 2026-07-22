@@ -1,20 +1,23 @@
 {
+  "changelog_label_hint": "Hint",
   "changelog_label_feature": "Feature",
   "changelog_label_fix": "Fix",
   "changelog_label_improvement": "Improvement",
+  "changelog_label_dependency": "Dependency",
   "$data": {
     "v1.0.0": {
       "released_date": "2026/07/23",
       "feature": [
         "Released the standalone libimagequant 2.17.0 and libpng 1.6.49 native runtime plugin for AutoJs6 with contract version 1 discovery",
-        "Added arm64-v8a, armeabi-v7a, x86, x86_64, and universal APKs containing one self-contained libpngquant_bridge.so built with c++_static",
+        "Added single-ABI APKs for arm64-v8a, armeabi-v7a, x86, and x86_64, plus a universal APK containing four self-contained libpngquant_bridge.so payloads built with c++_static, one for each ABI",
         "Packaged localized metadata and complete GPLv3, upstream license, corresponding source offer, and reproducible build materials"
       ],
       "fix": [
         "Hardened the JNI bridge with stride-aware input rows, checked native return values and sizes, a C-only libpng longjmp boundary, and Java exception conversion"
       ],
       "improvement": [
-        "Added JVM and APK gates for contract metadata, ABI inventory, ELF architecture, NDK provenance, JNI exports, static dependencies, and license assets"
+        "Added JVM and APK gates for contract metadata, ABI inventory, ELF architecture, NDK provenance, JNI exports, static dependencies, and license assets",
+        "Release APK filenames now include the version, ABI variant, and CRC32 digest"
       ]
     }
   }

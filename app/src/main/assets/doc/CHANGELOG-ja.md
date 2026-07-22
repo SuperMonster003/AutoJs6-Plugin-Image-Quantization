@@ -1,11 +1,16 @@
-## リリース履歴
+******
+
+### リリース履歴
+
+******
 
 # v1.0.0
 
 ###### 2026/07/23
 
 * `機能` AutoJs6 向けの独立した libimagequant 2.17.0 と libpng 1.6.49 ネイティブランタイムプラグインを契約バージョン 1 の検出機能とともに公開
-* `機能` c++_static でビルドした単一の自己完結 libpngquant_bridge.so を含む arm64-v8a, armeabi-v7a, x86, x86_64, universal APK を追加
+* `機能` arm64-v8a, armeabi-v7a, x86, x86_64 用の単一 ABI APK と, ABI ごとに c++_static でビルドした自己完結 libpngquant_bridge.so を 1 つずつ含む universal APK を追加
 * `機能` ローカライズしたメタデータと完全な GPLv3, 上流ライセンス, 対応ソース提供, 再現可能ビルド資料を同梱
 * `修正` stride 対応入力行, 戻り値とサイズの検査, libpng longjmp の純 C 境界, Java 例外変換によって JNI ブリッジを強化
 * `改善` 契約メタデータ, ABI, ELF アーキテクチャ, NDK 由来, JNI エクスポート, 静的依存関係, ライセンス資産の JVM と APK 検査を追加
+* `改善` Release APK のファイル名にバージョン, ABI バリアント, CRC32 ダイジェストを追加

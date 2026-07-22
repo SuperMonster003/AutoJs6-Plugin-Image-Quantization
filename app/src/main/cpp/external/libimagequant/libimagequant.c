@@ -1342,7 +1342,7 @@ inline static f_pixel get_dithered_pixel(const float dither_level, const float m
      if (dither_error > max_dither_error) {
          ratio *= 0.8f;
      } else if (dither_error < 2.f/256.f/256.f) {
-        // don't dither areas that don't have noticeable error — makes file smaller
+        // don't dither areas that don't have noticeable error -- makes file smaller
         return px;
     }
 

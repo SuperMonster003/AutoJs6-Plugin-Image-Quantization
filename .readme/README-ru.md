@@ -1,16 +1,32 @@
+<!--suppress HtmlDeprecatedAttribute, HttpUrlsUsage -->
+
 <div align="center">
+  <p>
+    <picture>
+      <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/app/src/main/res/mipmap/ic_launcher.png?raw=true" alt="autojs6-plugin-image-quantization-ic-launcher" border="0" width="128" />
+    </picture>
+  </p>
 
-# Image Quantization
+  <p>Плагин нативной среды libimagequant 2.17.0 для AutoJs6</p>
 
-Плагин нативной среды libimagequant 2.17.0 для AutoJs6
-
-[Releases](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/releases) | [Issues](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/issues) | [GPLv3](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/LICENSE)
-
+  <p>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/releases"><img alt="GitHub release (latest by date)" src="https://img.shields.io/github/v/release/SuperMonster003/AutoJs6-Plugin-Image-Quantization?label=Release"/></a>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/issues"><img alt="GitHub closed issues" src="https://img.shields.io/github/issues/SuperMonster003/AutoJs6-Plugin-Image-Quantization?color=A24232&label=Issues"/></a>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/commit/2d76a219b8021e73e32e1d3b692a0fc152922aba"><img alt="Created" src="https://img.shields.io/date/1784742315?color=2e7d32&label=Created"/></a>
+    <br>
+    <a href="https://developer.android.com/studio/archive"><img alt="Android Studio" src="https://img.shields.io/badge/Android%20Studio-2023.3+-B64FC8"/></a>
+    <a href="https://www.jetbrains.com/idea/download/other.html"><img alt="IntelliJ IDEA" src="https://img.shields.io/badge/IntelliJ%20IDEA-2023.3+-EE4677"/></a>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/LICENSE"><img alt="GitHub License" src="https://img.shields.io/github/license/SuperMonster003/AutoJs6-Plugin-Image-Quantization?color=534BAE&label=License"/></a>
+  </p>
 </div>
 
-## Языки
+******
 
-Этот README доступен на следующих языках:
+### Языки (Languages)
+
+******
+
+Текущий README.md поддерживает следующие языки:
 
 - [简体中文 [zh-Hans]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-zh-Hans.md)
 - [繁體中文 (香港) [zh-Hant-HK]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-zh-Hant-HK.md)
@@ -23,39 +39,57 @@
 - Русский [ru] # текущий
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-ar.md)
 
-## Введение
+******
+
+### Введение
+
+******
 
 Плагин Image Quantization для AutoJs6 предоставляет нативную среду libimagequant 2.17.0 и libpng 1.6.49 для запросов квантования качества PNG.
 
-## Контракт плагина
+******
 
-- Application ID: `io.github.supermonster003.autojs6.plugin.imagequant`
-- Plugin ID and engine: `imagequant`
-- Variant: `2.17.0`
-- Contract version: `1`
-- Required host version code: `5239`
-- Native library: `libpngquant_bridge.so`
-- Android NDK: `26.1.10909125`
-- STL: `c++_static`
-- Runtime probe: `libimagequant=2.17.0;libpng=1.6.49;nativeAbi=1;stl=c++_static`
-- Discovery: `org.autojs.plugin.INFO` and `org.autojs.plugin.IMAGE_QUANT`
-- Category: `imagequant-runtime`
+### Контракт плагина
+
+******
+
+```text
+applicationId=io.github.supermonster003.autojs6.plugin.imagequant
+pluginId=imagequant
+engine=imagequant
+variant=2.17.0
+contractVersion=1
+requiredHostVersionCode=5239
+nativeLibrary=libpngquant_bridge.so
+androidNdk=26.1.10909125
+stl=c++_static
+runtimeProbe=libimagequant=2.17.0;libpng=1.6.49;nativeAbi=1;stl=c++_static
+discovery=org.autojs.plugin.INFO|org.autojs.plugin.IMAGE_QUANT
+category=imagequant-runtime
+```
 
 ImageQuantPluginInfoService публикует PluginInfo через IPluginInfoProvider. Хост сохраняет мост Java и загружает нативный модуль в свой процесс только после проверок совместимости и доверия.
 
-## ABI
+******
+
+### ABI
+
+******
 
 ```text
 arm64-v8a
 armeabi-v7a
 x86
 x86_64
-universal
 ```
 
 APK для одной ABI сообщает одну ABI. universal APK сообщает все четыре ABI и рекомендуется, когда APK Builder должен создавать несколько архитектур.
 
-## Сборка и проверка
+******
+
+### Сборка и проверка
+
+******
 
 Собирает оба варианта, запускает тесты JVM и применяет проверки APK, ELF, JNI, метаданных и лицензий:
 
@@ -63,37 +97,73 @@ APK для одной ABI сообщает одну ABI. universal APK сооб�
 .\gradlew.bat :app:testDebugUnitTest :app:verifyImageQuantApks
 ```
 
-Publishable release verification additionally requires ignored `sign.properties`:
+Для проверки публикуемого Release APK также требуется исключенный из Git файл `sign.properties`:
 
 ```powershell
 .\gradlew.bat :app:verifyImageQuantPublishableApks
 ```
 
-## Поведение среды
+******
+
+### Поведение среды
+
+******
 
 У плагина нет отдельного интерфейса. Обычный хост обнаруживает его по запросу и проверяет установку, включение и версию для каждого запроса. Перезапустите AutoJs6 после замены уже загруженного нативного модуля.
 
-## История версий
+******
+
+### История выпусков
+
+******
 
 # v1.0.0
 
 ###### 2026/07/23
 
 * `Функция` Выпущен автономный плагин нативной среды libimagequant 2.17.0 и libpng 1.6.49 для AutoJs6 с обнаружением по контракту версии 1
-* `Функция` Добавлены APK arm64-v8a, armeabi-v7a, x86, x86_64 и universal с одной автономной libpngquant_bridge.so, собранной с c++_static
+* `Функция` Добавлены APK для одной ABI arm64-v8a, armeabi-v7a, x86 и x86_64, а также universal APK с четырьмя автономными libpngquant_bridge.so, по одной для каждой ABI, собранными с c++_static
 * `Функция` Добавлены локализованные метаданные и полные материалы GPLv3, исходных лицензий, предложения исходного кода и воспроизводимой сборки
 * `Исправление` Укреплен мост JNI с учетом stride, проверкой возвратов и размеров, чистой границей C для longjmp libpng и преобразованием исключений Java
 * `Улучшение` Добавлены проверки JVM и APK для метаданных, ABI, архитектуры ELF, происхождения NDK, экспортов JNI, статических зависимостей и лицензий
+* `Улучшение` Имена публикуемых APK теперь содержат версию, вариант ABI и дайджест CRC32
 
-[CHANGELOG.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/app/src/main/assets/doc/CHANGELOG-ru.md)
+##### Больше истории выпусков
 
-## Лицензия
+* [CHANGELOG.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/app/src/main/assets/doc/CHANGELOG-ru.md)
+
+******
+
+### Лицензия
+
+******
 
 Мост и дистрибутив libimagequant предоставляются по GPLv3 или более поздней версии. libpng сохраняет исходную лицензию. Статически скомпонованная среда выполнения LLVM C++ лицензируется по Apache License 2.0 с исключениями LLVM.
 
-Every APK contains `assets/licenses/imagequant/GPL-3.0.txt`, `libimagequant-COPYRIGHT`, `libpng-LICENSE`, `android-ndk-r26b-llvm-NOTICE`, `SOURCE-OFFER.md`, and `BUILD-SOURCE.md`. The complete corresponding native source is under `app/src/main/cpp/`.
+Каждый APK содержит `GPL-3.0.txt`, `libimagequant-COPYRIGHT`, `libpng-LICENSE`, `android-ndk-r26b-llvm-NOTICE`, `SOURCE-OFFER.md` и `BUILD-SOURCE.md` в `assets/licenses/imagequant/`. Полный соответствующий нативный исходный код находится в `app/src/main/cpp/`.
 
-## Ссылки
+******
+
+### Структура ресурсов
+
+******
+
+```text
+.readme/lang_*.json
+.changelog/lang_*.json
+.python/generate_markdown.py
+app/src/main/res/values-*/strings.xml
+app/src/main/res/raw-*/plugin_instruction.md
+app/src/main/assets/doc/CHANGELOG-*.md
+```
+
+`strings.xml` содержит локализованные описания плагина; `plugin_instruction.md` содержит инструкции, отображаемые хостом. README и CHANGELOG генерируются из JSON-источников с помощью `.python/generate_markdown.py`, а полный CHANGELOG записывается в `app/src/main/assets/doc/`.
+
+******
+
+### Ссылки
+
+******
 
 - [AutoJs6](https://docs.autojs6.com/)
 - [libimagequant 2.17.0](https://github.com/ImageOptim/libimagequant/tree/2.17.0)

@@ -1,20 +1,23 @@
 {
+  "changelog_label_hint": "تلميح",
   "changelog_label_feature": "ميزة",
   "changelog_label_fix": "إصلاح",
   "changelog_label_improvement": "تحسين",
+  "changelog_label_dependency": "تبعية",
   "$data": {
     "v1.0.0": {
       "released_date": "2026/07/23",
       "feature": [
         "إصدار إضافة وقت التشغيل الأصلية المستقلة libimagequant 2.17.0 و libpng 1.6.49 لتطبيق AutoJs6 مع اكتشاف العقد الإصدار 1",
-        "إضافة حزم arm64-v8a و armeabi-v7a و x86 و x86_64 و universal التي تحتوي على libpngquant_bridge.so واحدة مستقلة مبنية مع c++_static",
+        "إضافة حزم APK أحادية ABI لكل من arm64-v8a و armeabi-v7a و x86 و x86_64, إضافة إلى حزمة APK universal تحتوي على أربع وحدات libpngquant_bridge.so مستقلة مبنية مع c++_static, واحدة لكل ABI",
         "تضمين بيانات وصفية محلية ومواد GPLv3 الكاملة وتراخيص المصدر وعرض الشفرة المصدرية وتعليمات البناء القابل للتكرار"
       ],
       "fix": [
         "تقوية جسر JNI بصفوف تراعي stride وفحص قيم الإرجاع والأحجام وحد C خالص لعملية longjmp في libpng وتحويل استثناءات Java"
       ],
       "improvement": [
-        "إضافة بوابات JVM و APK للتحقق من البيانات الوصفية و ABI ومعمارية ELF ومصدر NDK وتصدير JNI والاعتماديات الثابتة ومواد الترخيص"
+        "إضافة بوابات JVM و APK للتحقق من البيانات الوصفية و ABI ومعمارية ELF ومصدر NDK وتصدير JNI والاعتماديات الثابتة ومواد الترخيص",
+        "تتضمن أسماء حزم Release APK الآن الإصدار ومتغير ABI وملخص CRC32"
       ]
     }
   }

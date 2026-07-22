@@ -1,6 +1,12 @@
 {
   "repo_url": "https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization",
+  "repo_slug": "SuperMonster003/AutoJs6-Plugin-Image-Quantization",
   "license_url": "https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/LICENSE",
+  "created_commit": "2d76a219b8021e73e32e1d3b692a0fc152922aba",
+  "created_timestamp": "1784742315",
+  "android_studio_url": "https://developer.android.com/studio/archive",
+  "intellij_idea_url": "https://www.jetbrains.com/idea/download/other.html",
+  "minimum_ide_version": "2023.3",
   "autojs6_docs_url": "https://docs.autojs6.com/",
   "libimagequant_source_url": "https://github.com/ImageOptim/libimagequant/tree/2.17.0",
   "libpng_source_url": "https://github.com/pnggroup/libpng/tree/v1.6.49",
@@ -14,5 +20,5 @@
   "native_ndk_version": "26.1.10909125",
   "native_stl": "c++_static",
   "runtime_probe": "libimagequant=2.17.0;libpng=1.6.49;nativeAbi=1;stl=c++_static",
-  "supported_abis": "arm64-v8a\narmeabi-v7a\nx86\nx86_64\nuniversal"
+  "supported_abis": "arm64-v8a\narmeabi-v7a\nx86\nx86_64"
 }

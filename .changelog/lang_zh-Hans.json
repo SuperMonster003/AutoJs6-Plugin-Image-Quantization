@@ -1,20 +1,23 @@
 {
-  "changelog_label_feature": "功能",
+  "changelog_label_hint": "提示",
+  "changelog_label_feature": "新增",
   "changelog_label_fix": "修复",
-  "changelog_label_improvement": "改进",
+  "changelog_label_improvement": "优化",
+  "changelog_label_dependency": "依赖",
   "$data": {
     "v1.0.0": {
       "released_date": "2026/07/23",
       "feature": [
         "发布适用于 AutoJs6 的独立 libimagequant 2.17.0 和 libpng 1.6.49 原生运行时插件, 支持契约版本 1 发现机制",
-        "提供 arm64-v8a, armeabi-v7a, x86, x86_64 和 universal APK, 每个 APK 仅包含使用 c++_static 构建的自包含 libpngquant_bridge.so",
+        "提供 arm64-v8a, armeabi-v7a, x86, x86_64 和 universal APK. 每个单 ABI APK 包含一个对应 ABI 的 libpngquant_bridge.so, universal APK 包含四个 ABI 载荷且每个 ABI 各有一个使用 c++_static 构建的自包含 libpngquant_bridge.so",
         "打包本地化元数据及完整 GPLv3, 上游许可证, 对应源码提供说明和可复现构建材料"
       ],
       "fix": [
         "强化 JNI 桥接层, 支持含 stride 的输入行, 检查原生返回值和尺寸, 将 libpng longjmp 限制在纯 C 边界并转换 Java 异常"
       ],
       "improvement": [
-        "增加 JVM 和 APK 门禁, 校验契约元数据, ABI 库存, ELF 架构, NDK 来源, JNI 导出, 静态依赖和许可证资产"
+        "增加 JVM 和 APK 门禁, 校验契约元数据, ABI 库存, ELF 架构, NDK 来源, JNI 导出, 静态依赖和许可证资产",
+        "生成的 Release APK 文件名包含版本号/ABI 变体和 CRC32 摘要"
       ]
     }
   }

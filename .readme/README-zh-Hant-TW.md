@@ -1,16 +1,32 @@
+<!--suppress HtmlDeprecatedAttribute, HttpUrlsUsage -->
+
 <div align="center">
+  <p>
+    <picture>
+      <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/app/src/main/res/mipmap/ic_launcher.png?raw=true" alt="autojs6-plugin-image-quantization-ic-launcher" border="0" width="128" />
+    </picture>
+  </p>
 
-# Image Quantization
+  <p>適用於 AutoJs6 的 libimagequant 2.17.0 原生執行階段外掛</p>
 
-適用於 AutoJs6 的 libimagequant 2.17.0 原生執行階段外掛
-
-[Releases](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/releases) | [Issues](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/issues) | [GPLv3](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/LICENSE)
-
+  <p>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/releases"><img alt="GitHub release (latest by date)" src="https://img.shields.io/github/v/release/SuperMonster003/AutoJs6-Plugin-Image-Quantization?label=Release"/></a>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/issues"><img alt="GitHub closed issues" src="https://img.shields.io/github/issues/SuperMonster003/AutoJs6-Plugin-Image-Quantization?color=A24232&label=Issues"/></a>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/commit/2d76a219b8021e73e32e1d3b692a0fc152922aba"><img alt="Created" src="https://img.shields.io/date/1784742315?color=2e7d32&label=Created"/></a>
+    <br>
+    <a href="https://developer.android.com/studio/archive"><img alt="Android Studio" src="https://img.shields.io/badge/Android%20Studio-2023.3+-B64FC8"/></a>
+    <a href="https://www.jetbrains.com/idea/download/other.html"><img alt="IntelliJ IDEA" src="https://img.shields.io/badge/IntelliJ%20IDEA-2023.3+-EE4677"/></a>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/LICENSE"><img alt="GitHub License" src="https://img.shields.io/github/license/SuperMonster003/AutoJs6-Plugin-Image-Quantization?color=534BAE&label=License"/></a>
+  </p>
 </div>
 
-## 語言
+******
 
-此 README 提供以下語言版本:
+### 語言 (Languages)
+
+******
+
+目前 README.md 支援以下語言:
 
 - [简体中文 [zh-Hans]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-zh-Hans.md)
 - [繁體中文 (香港) [zh-Hant-HK]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-zh-Hant-HK.md)
@@ -23,39 +39,57 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-ar.md)
 
-## 簡介
+******
+
+### 簡介
+
+******
 
 AutoJs6 Image Quantization 外掛提供 libimagequant 2.17.0 和 libpng 1.6.49 原生執行階段, 用於處理 PNG 品質量化要求.
 
-## 外掛契約
+******
 
-- Application ID: `io.github.supermonster003.autojs6.plugin.imagequant`
-- Plugin ID and engine: `imagequant`
-- Variant: `2.17.0`
-- Contract version: `1`
-- Required host version code: `5239`
-- Native library: `libpngquant_bridge.so`
-- Android NDK: `26.1.10909125`
-- STL: `c++_static`
-- Runtime probe: `libimagequant=2.17.0;libpng=1.6.49;nativeAbi=1;stl=c++_static`
-- Discovery: `org.autojs.plugin.INFO` and `org.autojs.plugin.IMAGE_QUANT`
-- Category: `imagequant-runtime`
+### 外掛契約
+
+******
+
+```text
+applicationId=io.github.supermonster003.autojs6.plugin.imagequant
+pluginId=imagequant
+engine=imagequant
+variant=2.17.0
+contractVersion=1
+requiredHostVersionCode=5239
+nativeLibrary=libpngquant_bridge.so
+androidNdk=26.1.10909125
+stl=c++_static
+runtimeProbe=libimagequant=2.17.0;libpng=1.6.49;nativeAbi=1;stl=c++_static
+discovery=org.autojs.plugin.INFO|org.autojs.plugin.IMAGE_QUANT
+category=imagequant-runtime
+```
 
 ImageQuantPluginInfoService 透過 IPluginInfoProvider 發布 PluginInfo. 主程式保留 Java 橋接層, 並只在相容性和信任檢查通過後將外掛內容載入主程式處理程序.
 
-## ABI
+******
+
+### ABI
+
+******
 
 ```text
 arm64-v8a
 armeabi-v7a
 x86
 x86_64
-universal
 ```
 
 單 ABI APK 只回報一個 ABI. universal APK 回報全部四種 ABI, 當 APK Builder 需要產生多架構應用程式時建議安裝此版本.
 
-## 建置與驗證
+******
+
+### 建置與驗證
+
+******
 
 建置兩種變體, 執行 JVM 測試, 並套用 APK, ELF, JNI, 中繼資料和授權門檻:
 
@@ -63,37 +97,73 @@ universal
 .\gradlew.bat :app:testDebugUnitTest :app:verifyImageQuantApks
 ```
 
-Publishable release verification additionally requires ignored `sign.properties`:
+可發布 Release APK 的驗證還要求設定未納入版本控制的 `sign.properties`:
 
 ```powershell
 .\gradlew.bat :app:verifyImageQuantPublishableApks
 ```
 
-## 執行階段行為
+******
+
+### 執行階段行為
+
+******
 
 外掛不提供獨立介面. 一般主程式依需求探索外掛, 並在每次量化要求前重新檢查安裝, 啟用和版本狀態. 如果已載入的原生內容被取代, 請重新啟動 AutoJs6.
 
-## 版本記錄
+******
+
+### 發行歷史
+
+******
 
 # v1.0.0
 
 ###### 2026/07/23
 
-* `功能` 發布適用於 AutoJs6 的獨立 libimagequant 2.17.0 和 libpng 1.6.49 原生執行階段外掛, 支援契約版本 1 探索機制
-* `功能` 提供 arm64-v8a, armeabi-v7a, x86, x86_64 和 universal APK, 每個 APK 只包含使用 c++_static 建置的自包含 libpngquant_bridge.so
-* `功能` 封裝本地化中繼資料及完整 GPLv3, 上游授權, 對應原始碼提供說明和可重現建置資料
-* `修正` 強化 JNI 橋接層, 支援含 stride 的輸入列, 檢查原生回傳值和大小, 將 libpng longjmp 限制在純 C 邊界並轉換 Java 例外
-* `改進` 加入 JVM 和 APK 門檻, 驗證契約中繼資料, ABI 清單, ELF 架構, NDK 來源, JNI 匯出, 靜態相依性和授權資產
+* `新增` 發布適用於 AutoJs6 的獨立 libimagequant 2.17.0 和 libpng 1.6.49 原生執行階段外掛, 支援契約版本 1 探索機制
+* `新增` 提供 arm64-v8a, armeabi-v7a, x86, x86_64 和 universal APK. 每個單 ABI APK 包含一個對應 ABI 的 libpngquant_bridge.so, universal APK 包含四個 ABI 酬載且每個 ABI 各有一個使用 c++_static 建置的自包含 libpngquant_bridge.so
+* `新增` 封裝本地化中繼資料及完整 GPLv3, 上游授權, 對應原始碼提供說明和可重現建置資料
+* `修復` 強化 JNI 橋接層, 支援含 stride 的輸入列, 檢查原生回傳值和大小, 將 libpng longjmp 限制在純 C 邊界並轉換 Java 例外
+* `優化` 加入 JVM 和 APK 門檻, 驗證契約中繼資料, ABI 清單, ELF 架構, NDK 來源, JNI 匯出, 靜態相依性和授權資產
+* `優化` 產生的 Release APK 檔名包含版本號/ABI 變體和 CRC32 摘要
 
-[CHANGELOG.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/app/src/main/assets/doc/CHANGELOG-zh-Hant-TW.md)
+##### 更多發行歷史可參閱
 
-## 授權
+* [CHANGELOG.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/app/src/main/assets/doc/CHANGELOG-zh-Hant-TW.md)
+
+******
+
+### 授權
+
+******
 
 橋接層和 libimagequant 發行內容依 GPLv3 或更高版本授權. libpng 保留其上游授權. 靜態連結的 LLVM C++ 執行階段使用附帶 LLVM 例外條款的 Apache License 2.0.
 
-Every APK contains `assets/licenses/imagequant/GPL-3.0.txt`, `libimagequant-COPYRIGHT`, `libpng-LICENSE`, `android-ndk-r26b-llvm-NOTICE`, `SOURCE-OFFER.md`, and `BUILD-SOURCE.md`. The complete corresponding native source is under `app/src/main/cpp/`.
+每個 APK 均包含 `assets/licenses/imagequant/GPL-3.0.txt`, `libimagequant-COPYRIGHT`, `libpng-LICENSE`, `android-ndk-r26b-llvm-NOTICE`, `SOURCE-OFFER.md` 和 `BUILD-SOURCE.md`. 完整的對應原生原始碼位於 `app/src/main/cpp/`.
 
-## 連結
+******
+
+### 資源結構
+
+******
+
+```text
+.readme/lang_*.json
+.changelog/lang_*.json
+.python/generate_markdown.py
+app/src/main/res/values-*/strings.xml
+app/src/main/res/raw-*/plugin_instruction.md
+app/src/main/assets/doc/CHANGELOG-*.md
+```
+
+`strings.xml` 提供外掛描述本地化; `plugin_instruction.md` 提供主程式端展示的外掛說明. README 與 CHANGELOG 由 `.python/generate_markdown.py` 根據 JSON 來源檔產生, 完整 CHANGELOG 輸出至 `app/src/main/assets/doc/`.
+
+******
+
+### 相關連結
+
+******
 
 - [AutoJs6](https://docs.autojs6.com/)
 - [libimagequant 2.17.0](https://github.com/ImageOptim/libimagequant/tree/2.17.0)

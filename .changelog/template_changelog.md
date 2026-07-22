@@ -1,3 +1,7 @@
-## {{ h_release_history }}
+******
+
+### {{ h3_release_history }}
+
+******
 
 {{ placeholder_release_history }}

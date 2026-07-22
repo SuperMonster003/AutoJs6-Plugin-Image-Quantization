@@ -53,6 +53,31 @@ ANDROID_RES_DIR = ROOT / "app" / "src" / "main" / "res"
 VERSION_PROPERTIES = ROOT / "version.properties"
 
 
+def validate_source_layout():
+    expected_changelog_files = {
+        "template_changelog.md",
+        *(f"lang_{code}.json" for code in LANGUAGE_CODES),
+    }
+    changelog_entries = list(CHANGELOG_DIR.iterdir())
+    actual_changelog_files = {path.name for path in changelog_entries}
+    invalid_entry_types = sorted(path.name for path in changelog_entries if not path.is_file())
+    if actual_changelog_files != expected_changelog_files or invalid_entry_types:
+        missing = sorted(expected_changelog_files - actual_changelog_files)
+        unexpected = sorted(actual_changelog_files - expected_changelog_files)
+        raise ValueError(
+            "Invalid .changelog entries; "
+            f"missing={missing}, unexpected={unexpected}, non_files={invalid_entry_types}",
+        )
+
+    root_changelogs = sorted(path.name for path in ROOT.glob("CHANGELOG*.md"))
+    if root_changelogs:
+        raise ValueError(f"Root changelog files are not allowed: {root_changelogs}")
+
+    root_compat_readmes = sorted(path.name for path in ROOT.glob("README-*.md"))
+    if root_compat_readmes:
+        raise ValueError(f"Root compatibility README files are not allowed: {root_compat_readmes}")
+
+
 def validate_symbols(text: str, source):
     match = PROHIBITED_SYMBOL_PATTERN.search(text)
     if match:
@@ -279,6 +304,7 @@ def generate_changelogs(languages, changelogs):
 def main():
     if LANGUAGE_CODE_DEFAULT not in LANGUAGE_CODES:
         raise ValueError(f"Default language code {LANGUAGE_CODE_DEFAULT!r} is not in LANGUAGE_CODES")
+    validate_source_layout()
     languages, changelogs = load_languages()
     validate_android_resources(languages)
     generate_changelogs(languages, changelogs)

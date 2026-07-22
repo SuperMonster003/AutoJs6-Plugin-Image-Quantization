@@ -374,7 +374,7 @@ LIQ_PRIVATE colormap *mediancut(histogram *hist, unsigned int newcolors, const d
             const double halfvar = prepare_sort(&bv[bi], achv);
 
             // hist_item_sort_halfvar sorts and sums lowervar at the same time
-            // returns item to break at …minus one, which does smell like an off-by-one error.
+            // returns item to break at ...minus one, which does smell like an off-by-one error.
             unsigned int break_at = hist_item_sort_halfvar(&achv[indx], clrs, halfvar);
             break_at = MIN(clrs-1, break_at + 1);
 

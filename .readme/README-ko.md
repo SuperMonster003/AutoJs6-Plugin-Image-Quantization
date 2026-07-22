@@ -1,16 +1,32 @@
+<!--suppress HtmlDeprecatedAttribute, HttpUrlsUsage -->
+
 <div align="center">
+  <p>
+    <picture>
+      <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/app/src/main/res/mipmap/ic_launcher.png?raw=true" alt="autojs6-plugin-image-quantization-ic-launcher" border="0" width="128" />
+    </picture>
+  </p>
 
-# Image Quantization
+  <p>AutoJs6용 libimagequant 2.17.0 네이티브 런타임 플러그인</p>
 
-AutoJs6용 libimagequant 2.17.0 네이티브 런타임 플러그인
-
-[Releases](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/releases) | [Issues](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/issues) | [GPLv3](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/LICENSE)
-
+  <p>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/releases"><img alt="GitHub release (latest by date)" src="https://img.shields.io/github/v/release/SuperMonster003/AutoJs6-Plugin-Image-Quantization?label=Release"/></a>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/issues"><img alt="GitHub closed issues" src="https://img.shields.io/github/issues/SuperMonster003/AutoJs6-Plugin-Image-Quantization?color=A24232&label=Issues"/></a>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/commit/2d76a219b8021e73e32e1d3b692a0fc152922aba"><img alt="Created" src="https://img.shields.io/date/1784742315?color=2e7d32&label=Created"/></a>
+    <br>
+    <a href="https://developer.android.com/studio/archive"><img alt="Android Studio" src="https://img.shields.io/badge/Android%20Studio-2023.3+-B64FC8"/></a>
+    <a href="https://www.jetbrains.com/idea/download/other.html"><img alt="IntelliJ IDEA" src="https://img.shields.io/badge/IntelliJ%20IDEA-2023.3+-EE4677"/></a>
+    <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/LICENSE"><img alt="GitHub License" src="https://img.shields.io/github/license/SuperMonster003/AutoJs6-Plugin-Image-Quantization?color=534BAE&label=License"/></a>
+  </p>
 </div>
 
-## 언어
+******
 
-이 README는 다음 언어로 제공됩니다:
+### 언어 (Languages)
+
+******
+
+현재 README.md는 다음 언어를 지원합니다:
 
 - [简体中文 [zh-Hans]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-zh-Hans.md)
 - [繁體中文 (香港) [zh-Hant-HK]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-zh-Hant-HK.md)
@@ -23,39 +39,57 @@ AutoJs6용 libimagequant 2.17.0 네이티브 런타임 플러그인
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-ar.md)
 
-## 소개
+******
+
+### 소개
+
+******
 
 AutoJs6 Image Quantization 플러그인은 PNG 품질 양자화 요청에 사용하는 libimagequant 2.17.0 및 libpng 1.6.49 네이티브 런타임을 제공합니다.
 
-## 플러그인 계약
+******
 
-- Application ID: `io.github.supermonster003.autojs6.plugin.imagequant`
-- Plugin ID and engine: `imagequant`
-- Variant: `2.17.0`
-- Contract version: `1`
-- Required host version code: `5239`
-- Native library: `libpngquant_bridge.so`
-- Android NDK: `26.1.10909125`
-- STL: `c++_static`
-- Runtime probe: `libimagequant=2.17.0;libpng=1.6.49;nativeAbi=1;stl=c++_static`
-- Discovery: `org.autojs.plugin.INFO` and `org.autojs.plugin.IMAGE_QUANT`
-- Category: `imagequant-runtime`
+### 플러그인 계약
+
+******
+
+```text
+applicationId=io.github.supermonster003.autojs6.plugin.imagequant
+pluginId=imagequant
+engine=imagequant
+variant=2.17.0
+contractVersion=1
+requiredHostVersionCode=5239
+nativeLibrary=libpngquant_bridge.so
+androidNdk=26.1.10909125
+stl=c++_static
+runtimeProbe=libimagequant=2.17.0;libpng=1.6.49;nativeAbi=1;stl=c++_static
+discovery=org.autojs.plugin.INFO|org.autojs.plugin.IMAGE_QUANT
+category=imagequant-runtime
+```
 
 ImageQuantPluginInfoService는 IPluginInfoProvider를 통해 PluginInfo를 제공합니다. 호스트는 Java 브리지를 유지하고 호환성과 신뢰 검사를 통과한 경우에만 플러그인 페이로드를 호스트 프로세스에 로드합니다.
 
-## ABI
+******
+
+### ABI
+
+******
 
 ```text
 arm64-v8a
 armeabi-v7a
 x86
 x86_64
-universal
 ```
 
 단일 ABI APK는 하나의 ABI만 보고합니다. universal APK는 네 가지 ABI를 모두 보고하며 APK Builder에서 여러 아키텍처를 생성할 때 권장됩니다.
 
-## 빌드 및 검증
+******
+
+### 빌드 및 검증
+
+******
 
 두 변형을 빌드하고 JVM 테스트와 APK, ELF, JNI, 메타데이터 및 라이선스 검사를 실행합니다:
 
@@ -63,37 +97,73 @@ universal
 .\gradlew.bat :app:testDebugUnitTest :app:verifyImageQuantApks
 ```
 
-Publishable release verification additionally requires ignored `sign.properties`:
+게시 가능한 Release APK 검증에는 Git에서 제외된 `sign.properties` 파일도 필요합니다:
 
 ```powershell
 .\gradlew.bat :app:verifyImageQuantPublishableApks
 ```
 
-## 런타임 동작
+******
+
+### 런타임 동작
+
+******
 
 플러그인에는 독립 실행형 인터페이스가 없습니다. 일반 호스트는 필요할 때 플러그인을 검색하고 각 요청마다 설치, 활성화 및 버전을 다시 확인합니다. 이미 로드된 네이티브 페이로드를 교체한 후에는 AutoJs6를 다시 시작하십시오.
 
-## 릴리스 기록
+******
+
+### 릴리스 기록
+
+******
 
 # v1.0.0
 
 ###### 2026/07/23
 
 * `기능` 계약 버전 1 검색을 지원하는 AutoJs6용 독립 libimagequant 2.17.0 및 libpng 1.6.49 네이티브 런타임 플러그인 출시
-* `기능` c++_static으로 빌드한 단일 자체 포함 libpngquant_bridge.so를 가진 arm64-v8a, armeabi-v7a, x86, x86_64 및 universal APK 추가
+* `기능` arm64-v8a, armeabi-v7a, x86 및 x86_64용 단일 ABI APK와 ABI마다 c++_static으로 빌드한 자체 포함 libpngquant_bridge.so 하나씩을 포함하는 universal APK 추가
 * `기능` 현지화된 메타데이터와 완전한 GPLv3, 업스트림 라이선스, 대응 소스 제공 및 재현 가능한 빌드 자료 포함
 * `수정` stride 인식 입력 행, 반환값과 크기 검사, libpng longjmp용 순수 C 경계 및 Java 예외 변환으로 JNI 브리지 강화
 * `개선` 계약 메타데이터, ABI, ELF 아키텍처, NDK 출처, JNI 내보내기, 정적 종속성 및 라이선스 자산을 위한 JVM 및 APK 검사 추가
+* `개선` Release APK 파일 이름에 버전, ABI 변형 및 CRC32 다이제스트 추가
 
-[CHANGELOG.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/app/src/main/assets/doc/CHANGELOG-ko.md)
+##### 더 많은 릴리스 기록
 
-## 라이선스
+* [CHANGELOG.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/app/src/main/assets/doc/CHANGELOG-ko.md)
+
+******
+
+### 라이선스
+
+******
 
 브리지와 libimagequant 배포물은 GPLv3 이상으로 제공됩니다. libpng는 업스트림 라이선스를 유지합니다. 정적으로 링크된 LLVM C++ 런타임에는 LLVM 예외가 포함된 Apache License 2.0이 적용됩니다.
 
-Every APK contains `assets/licenses/imagequant/GPL-3.0.txt`, `libimagequant-COPYRIGHT`, `libpng-LICENSE`, `android-ndk-r26b-llvm-NOTICE`, `SOURCE-OFFER.md`, and `BUILD-SOURCE.md`. The complete corresponding native source is under `app/src/main/cpp/`.
+각 APK의 `assets/licenses/imagequant/`에는 `GPL-3.0.txt`, `libimagequant-COPYRIGHT`, `libpng-LICENSE`, `android-ndk-r26b-llvm-NOTICE`, `SOURCE-OFFER.md`, `BUILD-SOURCE.md`가 포함됩니다. 완전한 대응 네이티브 소스는 `app/src/main/cpp/`에 있습니다.
 
-## 링크
+******
+
+### 리소스 구조
+
+******
+
+```text
+.readme/lang_*.json
+.changelog/lang_*.json
+.python/generate_markdown.py
+app/src/main/res/values-*/strings.xml
+app/src/main/res/raw-*/plugin_instruction.md
+app/src/main/assets/doc/CHANGELOG-*.md
+```
+
+`strings.xml`에는 현지화된 플러그인 설명이 포함됩니다; `plugin_instruction.md`에는 호스트에서 표시하는 사용 설명이 포함됩니다. README와 CHANGELOG는 `.python/generate_markdown.py`가 JSON 소스에서 생성하며 완전한 CHANGELOG는 `app/src/main/assets/doc/`에 출력됩니다.
+
+******
+
+### 링크
+
+******
 
 - [AutoJs6](https://docs.autojs6.com/)
 - [libimagequant 2.17.0](https://github.com/ImageOptim/libimagequant/tree/2.17.0)
