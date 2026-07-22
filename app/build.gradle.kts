@@ -622,4 +622,27 @@ tasks {
         description = "Verifies Image Quantization APK payloads and signed release artifacts"
         dependsOn("verifyImageQuantApks", verifyImageQuantReleaseSigning)
     }
+
+    register<Copy>("appendDigestToReleasedFiles") {
+        val buildTypeRelease = "release"
+        val ext = utils.FILE_EXTENSION_APK
+        val dst = "${buildTypeRelease}s"
+        val srcDirs = listOf(file(buildTypeRelease)) + android.productFlavors.map { flavor ->
+            file("${flavor.name}/$buildTypeRelease")
+        }
+
+        from(srcDirs) {
+            include("*.$ext")
+            eachFile {
+                val suffix = ".$ext"
+                val digest = utils.digestCRC32(file)
+                name = "${name.removeSuffix(suffix)}-$digest$suffix"
+            }
+        }
+        into(dst)
+        includeEmptyDirs = false
+        duplicatesStrategy = DuplicatesStrategy.FAIL
+
+        doLast { println("Destination: ${file(dst)}") }
+    }
 }
