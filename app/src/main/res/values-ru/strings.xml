@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_description">Плагин нативной среды libimagequant 2.17.0 для AutoJs6</string>
+</resources>

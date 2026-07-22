@@ -1,0 +1,22 @@
+{
+  "$name": "العربية",
+  "language_code": "ar",
+  "text_current_lowercase": "الحالية",
+  "text_plugin_synopsis": "إضافة وقت تشغيل أصلية libimagequant 2.17.0 لتطبيق AutoJs6",
+  "h_languages": "اللغات",
+  "p_languages": "يتوفر ملف README هذا باللغات التالية",
+  "h_introduction": "مقدمة",
+  "p_introduction": "توفر إضافة Image Quantization لتطبيق AutoJs6 وقت التشغيل الأصلي libimagequant 2.17.0 و libpng 1.6.49 لطلبات تكميم جودة PNG.",
+  "h_contract": "عقد الإضافة",
+  "p_contract": "تنشر ImageQuantPluginInfoService معلومات PluginInfo عبر IPluginInfoProvider. يحتفظ المضيف بجسر Java ولا يحمل الوحدة الأصلية في عمليته إلا بعد اجتياز فحوص التوافق والثقة.",
+  "h_abis": "ABI",
+  "p_abis": "تبلغ حزمة APK أحادية ABI عن ABI واحد. تبلغ حزمة universal عن الأنواع الأربعة ويوصى بها عندما يحتاج APK Builder إلى إنشاء عدة معماريات.",
+  "h_build": "البناء والتحقق",
+  "p_build": "يبني كلا النوعين ويشغل اختبارات JVM ويفرض بوابات APK و ELF و JNI والبيانات الوصفية والتراخيص",
+  "h_runtime": "سلوك وقت التشغيل",
+  "p_runtime": "لا تحتوي الإضافة على واجهة مستقلة. يكتشفها المضيف العادي عند الحاجة ويعيد فحص التثبيت والتمكين والإصدار لكل طلب. أعد تشغيل AutoJs6 بعد استبدال وحدة أصلية محملة مسبقا.",
+  "h_release_history": "سجل الإصدارات",
+  "h_license": "الترخيص",
+  "p_license": "يتوفر الجسر وتوزيع libimagequant وفق GPLv3 أو إصدار لاحق. يحتفظ libpng بترخيصه الأصلي. ويخضع وقت تشغيل LLVM C++ المرتبط بشكل ثابت لرخصة Apache License 2.0 مع استثناءات LLVM.",
+  "h_links": "الروابط"
+}

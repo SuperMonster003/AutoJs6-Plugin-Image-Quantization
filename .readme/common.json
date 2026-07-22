@@ -1,0 +1,18 @@
+{
+  "repo_url": "https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization",
+  "license_url": "https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/LICENSE",
+  "autojs6_docs_url": "https://docs.autojs6.com/",
+  "libimagequant_source_url": "https://github.com/ImageOptim/libimagequant/tree/2.17.0",
+  "libpng_source_url": "https://github.com/pnggroup/libpng/tree/v1.6.49",
+  "plugin_application_id": "io.github.supermonster003.autojs6.plugin.imagequant",
+  "plugin_id": "imagequant",
+  "plugin_engine": "imagequant",
+  "plugin_variant": "2.17.0",
+  "plugin_contract_version": "1",
+  "required_host_version_code": "5239",
+  "native_library_name": "pngquant_bridge",
+  "native_ndk_version": "26.1.10909125",
+  "native_stl": "c++_static",
+  "runtime_probe": "libimagequant=2.17.0;libpng=1.6.49;nativeAbi=1;stl=c++_static",
+  "supported_abis": "arm64-v8a\narmeabi-v7a\nx86\nx86_64\nuniversal"
+}

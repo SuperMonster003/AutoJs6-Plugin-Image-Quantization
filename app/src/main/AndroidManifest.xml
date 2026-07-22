@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="org.autojs.permission.PLUGIN" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true">
+
+        <meta-data android:name="org.autojs.plugin.WAKE_ACTIVITY" android:value=".WakeActivity" />
+        <meta-data android:name="org.autojs.plugin.info.AUTHOR" android:value="SuperMonster003" />
+        <meta-data android:name="org.autojs.plugin.imagequant.CONTRACT_VERSION" android:value="${imageQuantContractVersion}" />
+        <meta-data android:name="org.autojs.plugin.imagequant.LIBIMAGEQUANT_VERSION" android:value="${libimagequantVersion}" />
+        <meta-data android:name="org.autojs.plugin.imagequant.LIBPNG_VERSION" android:value="${libpngVersion}" />
+        <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_LIBRARY" android:value="${imageQuantNativeLibrary}" />
+        <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_NDK_VERSION" android:value="${imageQuantNativeNdkVersion}" />
+        <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_STL" android:value="${imageQuantNativeStl}" />
+        <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_ABI_VERSION" android:value="${imageQuantNativeAbiVersion}" />
+        <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_ABIS" android:value="${imageQuantNativeAbis}" />
+        <meta-data android:name="requiresHostVersion" android:value="${imageQuantRequiredHostVersion}" />
+
+        <activity
+            android:name=".WakeActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:finishOnTaskLaunch="true"
+            android:permission="org.autojs.permission.PLUGIN"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="org.autojs.plugin.action.WAKE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".ImageQuantPluginInfoService"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="org.autojs.permission.PLUGIN">
+            <meta-data android:name="org.autojs.plugin.imagequant.CONTRACT_VERSION" android:value="${imageQuantContractVersion}" />
+            <meta-data android:name="org.autojs.plugin.imagequant.LIBIMAGEQUANT_VERSION" android:value="${libimagequantVersion}" />
+            <meta-data android:name="org.autojs.plugin.imagequant.LIBPNG_VERSION" android:value="${libpngVersion}" />
+            <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_LIBRARY" android:value="${imageQuantNativeLibrary}" />
+            <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_NDK_VERSION" android:value="${imageQuantNativeNdkVersion}" />
+            <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_STL" android:value="${imageQuantNativeStl}" />
+            <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_ABI_VERSION" android:value="${imageQuantNativeAbiVersion}" />
+            <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_ABIS" android:value="${imageQuantNativeAbis}" />
+            <meta-data android:name="requiresHostVersion" android:value="${imageQuantRequiredHostVersion}" />
+            <intent-filter>
+                <action android:name="org.autojs.plugin.INFO" />
+                <category android:name="imagequant-runtime" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="org.autojs.plugin.IMAGE_QUANT" />
+                <category android:name="imagequant-runtime" />
+            </intent-filter>
+        </service>
+
+    </application>
+
+</manifest>

@@ -1,0 +1,22 @@
+{
+  "$name": "日本語",
+  "language_code": "ja",
+  "text_current_lowercase": "現在",
+  "text_plugin_synopsis": "AutoJs6 用 libimagequant 2.17.0 ネイティブランタイムプラグイン",
+  "h_languages": "言語",
+  "p_languages": "この README は次の言語で利用できます",
+  "h_introduction": "概要",
+  "p_introduction": "AutoJs6 Image Quantization プラグインは PNG 品質量子化要求に使用する libimagequant 2.17.0 と libpng 1.6.49 のネイティブランタイムを提供します.",
+  "h_contract": "プラグイン契約",
+  "p_contract": "ImageQuantPluginInfoService は IPluginInfoProvider を通じて PluginInfo を公開します. ホストは Java ブリッジを保持し, 互換性と信頼性の検査に合格した場合だけプラグインをホストプロセスへ読み込みます.",
+  "h_abis": "ABI",
+  "p_abis": "単一 ABI APK は 1 つの ABI を報告します. universal APK は 4 つすべてを報告し, APK Builder で複数アーキテクチャを生成する場合に推奨されます.",
+  "h_build": "ビルドと検証",
+  "p_build": "両方のバリアントをビルドし, JVM テストと APK, ELF, JNI, メタデータ, ライセンスの検査を実行します",
+  "h_runtime": "実行時動作",
+  "p_runtime": "プラグインに単独のインターフェースはありません. 通常のホストは必要時に検出し, 各要求でインストール, 有効化, バージョンを再確認します. 読み込み済みのネイティブペイロードを交換した後は AutoJs6 を再起動してください.",
+  "h_release_history": "リリース履歴",
+  "h_license": "ライセンス",
+  "p_license": "ブリッジと libimagequant 配布物は GPLv3 以降で提供されます. libpng は上流ライセンスを維持します. 静的リンクされた LLVM C++ ランタイムには LLVM 例外付き Apache License 2.0 が適用されます.",
+  "h_links": "リンク"
+}

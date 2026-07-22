@@ -1,0 +1,22 @@
+{
+  "$name": "English",
+  "language_code": "en",
+  "text_current_lowercase": "current",
+  "text_plugin_synopsis": "libimagequant 2.17.0 native runtime plugin for AutoJs6",
+  "h_languages": "Languages",
+  "p_languages": "This README is available in the following languages",
+  "h_introduction": "Introduction",
+  "p_introduction": "The AutoJs6 Image Quantization plugin supplies the native libimagequant 2.17.0 and libpng 1.6.49 runtime used when PNG quality quantization is requested.",
+  "h_contract": "Plugin contract",
+  "p_contract": "ImageQuantPluginInfoService publishes PluginInfo through IPluginInfoProvider. The host retains the Java bridge and loads this plugin payload into its process only after compatibility and trust checks pass.",
+  "h_abis": "ABIs",
+  "p_abis": "Single-ABI APKs report one ABI. The universal APK reports all four ABIs and is recommended when APK Builder must produce multiple architectures.",
+  "h_build": "Build and verification",
+  "p_build": "Build both variants, run JVM tests, and enforce the APK, ELF, JNI, metadata, and license gates",
+  "h_runtime": "Runtime behavior",
+  "p_runtime": "The plugin has no standalone interface. A normal host discovers it on demand and rechecks installation, enablement, and version state for every quantization request. Restart AutoJs6 after replacing an already loaded native payload.",
+  "h_release_history": "Release history",
+  "h_license": "License",
+  "p_license": "The bridge and libimagequant distribution are provided under GPLv3 or later. libpng retains its upstream license. The statically linked LLVM C++ runtime is covered by Apache License 2.0 with LLVM Exceptions.",
+  "h_links": "Links"
+}

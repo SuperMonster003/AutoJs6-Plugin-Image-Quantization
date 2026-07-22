@@ -1,0 +1,22 @@
+{
+  "$name": "한국어",
+  "language_code": "ko",
+  "text_current_lowercase": "현재",
+  "text_plugin_synopsis": "AutoJs6용 libimagequant 2.17.0 네이티브 런타임 플러그인",
+  "h_languages": "언어",
+  "p_languages": "이 README는 다음 언어로 제공됩니다",
+  "h_introduction": "소개",
+  "p_introduction": "AutoJs6 Image Quantization 플러그인은 PNG 품질 양자화 요청에 사용하는 libimagequant 2.17.0 및 libpng 1.6.49 네이티브 런타임을 제공합니다.",
+  "h_contract": "플러그인 계약",
+  "p_contract": "ImageQuantPluginInfoService는 IPluginInfoProvider를 통해 PluginInfo를 제공합니다. 호스트는 Java 브리지를 유지하고 호환성과 신뢰 검사를 통과한 경우에만 플러그인 페이로드를 호스트 프로세스에 로드합니다.",
+  "h_abis": "ABI",
+  "p_abis": "단일 ABI APK는 하나의 ABI만 보고합니다. universal APK는 네 가지 ABI를 모두 보고하며 APK Builder에서 여러 아키텍처를 생성할 때 권장됩니다.",
+  "h_build": "빌드 및 검증",
+  "p_build": "두 변형을 빌드하고 JVM 테스트와 APK, ELF, JNI, 메타데이터 및 라이선스 검사를 실행합니다",
+  "h_runtime": "런타임 동작",
+  "p_runtime": "플러그인에는 독립 실행형 인터페이스가 없습니다. 일반 호스트는 필요할 때 플러그인을 검색하고 각 요청마다 설치, 활성화 및 버전을 다시 확인합니다. 이미 로드된 네이티브 페이로드를 교체한 후에는 AutoJs6를 다시 시작하십시오.",
+  "h_release_history": "릴리스 기록",
+  "h_license": "라이선스",
+  "p_license": "브리지와 libimagequant 배포물은 GPLv3 이상으로 제공됩니다. libpng는 업스트림 라이선스를 유지합니다. 정적으로 링크된 LLVM C++ 런타임에는 LLVM 예외가 포함된 Apache License 2.0이 적용됩니다.",
+  "h_links": "링크"
+}
