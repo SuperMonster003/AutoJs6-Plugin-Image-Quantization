@@ -19,6 +19,7 @@
       ],
       "improvement": [
         "Adds four-ABI JNI regression coverage, stable palette and pixel goldens, deterministic malformed-layout fuzzing, and clean-rebuild runtime ELF fingerprint verification against `BUILD-SOURCE.md`",
+        "Adds a runnable PNG-to-PNG AutoJs6 example, bilingual parameter and install/troubleshooting guides, and a fingerprint-gated real output comparison with a 70.03% sample reduction verified across four ABIs",
         "Added JVM and APK gates for contract metadata, ABI inventory, ELF architecture, NDK provenance, JNI exports, static dependencies, and license assets",
         "Release APK filenames now include the version, ABI variant, and CRC32 digest"
       ]

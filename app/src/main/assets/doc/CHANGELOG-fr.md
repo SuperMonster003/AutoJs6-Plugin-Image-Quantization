@@ -15,5 +15,6 @@
 * `Fonctionnalité` Ajout des métadonnées localisées et des documents complets GPLv3, licences d'origine, offre de source correspondante et compilation reproductible
 * `Correctif` Renforcement du pont JNI avec des lignes respectant stride, la vérification des retours et tailles, une limite C pour longjmp de libpng et la conversion en exceptions Java
 * `Amélioration` Ajoute la regression JNI sur quatre ABI, des references stables de palette et de pixels, le fuzzing deterministe des dispositions invalides et la verification des empreintes ELF d'execution apres reconstruction propre face a `BUILD-SOURCE.md`
+* `Amélioration` Ajoute un exemple AutoJs6 PNG vers PNG executable, des guides bilingues sur les parametres, l'installation et le depannage, ainsi qu'une comparaison reelle protegee par empreinte avec une reduction de 70.03% verifiee sur quatre ABI
 * `Amélioration` Ajout de contrôles JVM et APK pour les métadonnées, ABI, architecture ELF, origine NDK, exports JNI, dépendances statiques et licences
 * `Amélioration` Les noms des APK publiés incluent maintenant la version, la variante ABI et le résumé CRC32

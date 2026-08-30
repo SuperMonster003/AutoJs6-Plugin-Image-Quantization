@@ -15,5 +15,6 @@
 * `Función` Incluyó metadatos localizados y los materiales completos de GPLv3, licencias originales, oferta de código fuente y compilación reproducible
 * `Corrección` Reforzó el puente JNI con filas que respetan stride, comprobación de retornos y tamaños, límite C para longjmp de libpng y conversión a excepciones Java
 * `Mejora` Anade cobertura de regresion JNI para cuatro ABI, referencias estables de paleta y pixeles, fuzzing determinista de disposiciones no validas y verificacion de huellas ELF de ejecucion tras una compilacion limpia frente a `BUILD-SOURCE.md`
+* `Mejora` Anade un ejemplo AutoJs6 ejecutable de PNG a PNG, guias bilingues de parametros, instalacion y solucion de problemas, y una comparacion real protegida por huellas con una reduccion de muestra del 70.03% verificada en cuatro ABI
 * `Mejora` Añadió verificaciones JVM y APK para metadatos, ABI, arquitectura ELF, origen NDK, exportaciones JNI, dependencias estáticas y licencias
 * `Mejora` Los nombres de los APK publicados ahora incluyen la versión, la variante ABI y el resumen CRC32

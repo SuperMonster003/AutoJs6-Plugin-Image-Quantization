@@ -19,6 +19,7 @@
       ],
       "improvement": [
         "Anade cobertura de regresion JNI para cuatro ABI, referencias estables de paleta y pixeles, fuzzing determinista de disposiciones no validas y verificacion de huellas ELF de ejecucion tras una compilacion limpia frente a `BUILD-SOURCE.md`",
+        "Anade un ejemplo AutoJs6 ejecutable de PNG a PNG, guias bilingues de parametros, instalacion y solucion de problemas, y una comparacion real protegida por huellas con una reduccion de muestra del 70.03% verificada en cuatro ABI",
         "Añadió verificaciones JVM y APK para metadatos, ABI, arquitectura ELF, origen NDK, exportaciones JNI, dependencias estáticas y licencias",
         "Los nombres de los APK publicados ahora incluyen la versión, la variante ABI y el resumen CRC32"
       ]

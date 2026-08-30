@@ -15,5 +15,6 @@
 * `Feature` Packaged localized metadata and complete GPLv3, upstream license, corresponding source offer, and reproducible build materials
 * `Fix` Hardened the JNI bridge with stride-aware input rows, checked native return values and sizes, a C-only libpng longjmp boundary, and Java exception conversion
 * `Improvement` Adds four-ABI JNI regression coverage, stable palette and pixel goldens, deterministic malformed-layout fuzzing, and clean-rebuild runtime ELF fingerprint verification against `BUILD-SOURCE.md`
+* `Improvement` Adds a runnable PNG-to-PNG AutoJs6 example, bilingual parameter and install/troubleshooting guides, and a fingerprint-gated real output comparison with a 70.03% sample reduction verified across four ABIs
 * `Improvement` Added JVM and APK gates for contract metadata, ABI inventory, ELF architecture, NDK provenance, JNI exports, static dependencies, and license assets
 * `Improvement` Release APK filenames now include the version, ABI variant, and CRC32 digest
