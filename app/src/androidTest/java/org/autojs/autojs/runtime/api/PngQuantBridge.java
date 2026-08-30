@@ -172,4 +172,14 @@ public final class PngQuantBridge {
             long maxPixels,
             long maxMemoryBytes,
             CancellationToken cancellationToken);
+
+    public static native String nativeRuntimeAbi();
+
+    public static native void nativeValidateBitmapLayoutForDiagnostics(
+            long width,
+            long height,
+            long stride,
+            int format);
+
+    public static native String nativeProbe();
 }

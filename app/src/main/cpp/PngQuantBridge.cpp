@@ -374,6 +374,130 @@ uint64_t minimumWorkingMemory(uint64_t pixel_count, uint64_t height) {
     return required + height * sizeof(void *);
 }
 
+enum class BitmapLayoutError {
+    kNone,
+    kDimensions,
+    kFormat,
+    kStride,
+    kAddressSpace,
+    kPixelCount,
+};
+
+uint64_t bitmapBytesPerPixel(int32_t format) {
+    switch (format) {
+        case ANDROID_BITMAP_FORMAT_RGBA_8888:
+        case ANDROID_BITMAP_FORMAT_RGBA_1010102:
+            return 4U;
+        case ANDROID_BITMAP_FORMAT_RGB_565:
+        case ANDROID_BITMAP_FORMAT_RGBA_4444:
+            return 2U;
+        case ANDROID_BITMAP_FORMAT_A_8:
+            return 1U;
+        case ANDROID_BITMAP_FORMAT_RGBA_F16:
+            return 8U;
+        default:
+            return 0U;
+    }
+}
+
+BitmapLayoutError validateBitmapDimensions(uint64_t width, uint64_t height) {
+    if (width == 0 || height == 0 || width > static_cast<uint64_t>(INT_MAX) ||
+        height > static_cast<uint64_t>(INT_MAX)) {
+        return BitmapLayoutError::kDimensions;
+    }
+    if (width > static_cast<uint64_t>(INT_MAX) / height) {
+        return BitmapLayoutError::kPixelCount;
+    }
+    return BitmapLayoutError::kNone;
+}
+
+BitmapLayoutError validateBitmapLayout(
+        uint64_t width,
+        uint64_t height,
+        uint64_t stride,
+        int32_t format) {
+    const BitmapLayoutError dimensions = validateBitmapDimensions(width, height);
+    if (dimensions != BitmapLayoutError::kNone) return dimensions;
+    const uint64_t bytes_per_pixel = bitmapBytesPerPixel(format);
+    if (bytes_per_pixel == 0) return BitmapLayoutError::kFormat;
+    if (width > std::numeric_limits<uint64_t>::max() / bytes_per_pixel) {
+        return BitmapLayoutError::kAddressSpace;
+    }
+    const uint64_t minimum_stride = width * bytes_per_pixel;
+    if (stride < minimum_stride) return BitmapLayoutError::kStride;
+    if (stride > static_cast<uint64_t>(std::numeric_limits<size_t>::max()) ||
+        height > static_cast<uint64_t>(std::numeric_limits<size_t>::max()) / stride) {
+        return BitmapLayoutError::kAddressSpace;
+    }
+    return BitmapLayoutError::kNone;
+}
+
+const char *bitmapLayoutErrorMessage(BitmapLayoutError error) {
+    switch (error) {
+        case BitmapLayoutError::kDimensions:
+            return "Bitmap dimensions are unsupported";
+        case BitmapLayoutError::kFormat:
+            return "Bitmap format is unsupported";
+        case BitmapLayoutError::kStride:
+            return "Bitmap stride is smaller than its pixel row";
+        case BitmapLayoutError::kAddressSpace:
+            return "Bitmap layout overflows address space";
+        case BitmapLayoutError::kPixelCount:
+            return "Bitmap is too large to quantize";
+        case BitmapLayoutError::kNone:
+            return "";
+    }
+    return "Bitmap layout is invalid";
+}
+
+bool validateBitmapLayoutOrThrow(
+        JNIEnv *env,
+        uint64_t width,
+        uint64_t height,
+        uint64_t stride,
+        int32_t format) {
+    const BitmapLayoutError error = validateBitmapLayout(width, height, stride, format);
+    if (error == BitmapLayoutError::kNone) return true;
+    throwJava(env, "java/lang/IllegalArgumentException", bitmapLayoutErrorMessage(error));
+    return false;
+}
+
+bool validateBitmapDimensionsOrThrow(JNIEnv *env, uint64_t width, uint64_t height) {
+    const BitmapLayoutError error = validateBitmapDimensions(width, height);
+    if (error == BitmapLayoutError::kNone) return true;
+    throwJava(env, "java/lang/IllegalArgumentException", bitmapLayoutErrorMessage(error));
+    return false;
+}
+
+bool rejectRecycledBitmap(JNIEnv *env, jobject bitmap) {
+    jclass bitmap_class = env->GetObjectClass(bitmap);
+    if (bitmap_class == nullptr || env->ExceptionCheck()) return false;
+    jmethodID is_recycled = env->GetMethodID(bitmap_class, "isRecycled", "()Z");
+    env->DeleteLocalRef(bitmap_class);
+    if (is_recycled == nullptr || env->ExceptionCheck()) return false;
+    const jboolean recycled = env->CallBooleanMethod(bitmap, is_recycled);
+    if (env->ExceptionCheck()) return false;
+    if (recycled == JNI_TRUE) {
+        throwJava(env, "java/lang/IllegalArgumentException", "Bitmap is recycled");
+        return false;
+    }
+    return true;
+}
+
+const char *compiledAndroidAbi() {
+#if defined(__aarch64__)
+    return "arm64-v8a";
+#elif defined(__arm__)
+    return "armeabi-v7a";
+#elif defined(__x86_64__)
+    return "x86_64";
+#elif defined(__i386__)
+    return "x86";
+#else
+    return "unknown";
+#endif
+}
+
 thread_local ResourceBudget *current_liq_budget = nullptr;
 
 class ScopedLiqBudget {
@@ -671,26 +795,19 @@ bool quantizeBitmap(
         throwJava(env, "java/lang/IllegalArgumentException", "Bitmap is null");
         return false;
     }
+    if (!rejectRecycledBitmap(env, bitmap)) return false;
 
     AndroidBitmapInfo info{};
     if (AndroidBitmap_getInfo(env, bitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS) {
         throwJava(env, "java/lang/IllegalArgumentException", "Unable to inspect Bitmap");
         return false;
     }
-    if (info.width == 0 || info.height == 0 || info.width > INT_MAX || info.height > INT_MAX) {
-        throwJava(env, "java/lang/IllegalArgumentException", "Bitmap dimensions are unsupported");
-        return false;
-    }
-    if (info.width > std::numeric_limits<size_t>::max() / info.height) {
-        throwJava(env, "java/lang/IllegalArgumentException", "Bitmap pixel count overflows address space");
-        return false;
-    }
+    /* Bitmap.getPixels() normalizes storage format and stride. Some older
+     * Android releases report NONE for readable RGBA_F16 Bitmaps, so only the
+     * dimensions that this path actually consumes belong to its preflight. */
+    if (!validateBitmapDimensionsOrThrow(env, info.width, info.height)) return false;
     const size_t pixel_count = static_cast<size_t>(info.width) * info.height;
     execution.actual_pixels = pixel_count;
-    if (pixel_count > static_cast<size_t>(INT_MAX)) {
-        throwJava(env, "java/lang/IllegalArgumentException", "Bitmap is too large to quantize");
-        return false;
-    }
     if (execution.actual_pixels > execution.max_pixels) {
         throwResourceLimit(
                 env,
@@ -1415,6 +1532,31 @@ Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeToFileDescriptor
             file_descriptor,
             options,
             execution);
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeRuntimeAbi(JNIEnv *env, jclass) {
+    return env->NewStringUTF(compiledAndroidAbi());
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeValidateBitmapLayoutForDiagnostics(
+        JNIEnv *env,
+        jclass,
+        jlong width,
+        jlong height,
+        jlong stride,
+        jint format) {
+    if (width < 0 || height < 0 || stride < 0) {
+        throwJava(env, "java/lang/IllegalArgumentException", "Bitmap layout contains a negative value");
+        return;
+    }
+    validateBitmapLayoutOrThrow(
+            env,
+            static_cast<uint64_t>(width),
+            static_cast<uint64_t>(height),
+            static_cast<uint64_t>(stride),
+            static_cast<int32_t>(format));
 }
 
 extern "C" JNIEXPORT jstring JNICALL

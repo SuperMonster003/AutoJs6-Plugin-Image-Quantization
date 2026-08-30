@@ -2,6 +2,7 @@ import com.android.build.api.variant.FilterConfiguration
 import org.gradle.api.GradleException
 import org.gradle.api.provider.Property
 import java.io.File
+import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.Properties
 import java.util.zip.ZipFile
@@ -61,6 +62,8 @@ val requiredJniSymbols = setOf(
     "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeToFileDescriptor",
     "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithResourceControls",
     "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeToFileDescriptorWithResourceControls",
+    "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeRuntimeAbi",
+    "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeValidateBitmapLayoutForDiagnostics",
 )
 
 fun ByteArray.sha256Hex(): String = MessageDigest.getInstance("SHA-256")
@@ -186,6 +189,157 @@ fun ByteArray.readAndroidNativeIdent(): AndroidNativeIdent {
         .toByteArray()
         .toString(Charsets.US_ASCII)
     return AndroidNativeIdent(apiLevel, ndkRelease)
+}
+
+data class ReproducibleElfSection(
+    val name: String,
+    val type: Long,
+    val flags: Long,
+    val address: Long,
+    val size: Long,
+    val alignment: Long,
+    val entrySize: Long,
+    val payload: ByteArray,
+)
+
+fun MessageDigest.updateCanonicalLong(value: Long) {
+    for (shift in 56 downTo 0 step 8) update((value ushr shift).toByte())
+}
+
+fun MessageDigest.finishHex(): String = digest()
+    .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+
+fun ByteArray.reproducibleRuntimeSha256(): String {
+    if (size < 64 || !copyOfRange(0, 4).contentEquals(byteArrayOf(0x7f, 0x45, 0x4c, 0x46))) {
+        throw GradleException("Image Quantization payload is not a complete ELF file")
+    }
+    val elfClass = this[4].toInt() and 0xff
+    val littleEndian = when (this[5].toInt() and 0xff) {
+        1 -> true
+        2 -> false
+        else -> throw GradleException("Image Quantization ELF has unsupported byte order")
+    }
+    val sectionOffset = when (elfClass) {
+        1 -> readElfUnsigned(32, 4, littleEndian)
+        2 -> readElfUnsigned(40, 8, littleEndian)
+        else -> throw GradleException("Image Quantization ELF has unsupported class: $elfClass")
+    }.toInt()
+    val sectionEntrySize = when (elfClass) {
+        1 -> readElfUnsigned(46, 2, littleEndian)
+        else -> readElfUnsigned(58, 2, littleEndian)
+    }.toInt()
+    val sectionCount = when (elfClass) {
+        1 -> readElfUnsigned(48, 2, littleEndian)
+        else -> readElfUnsigned(60, 2, littleEndian)
+    }.toInt()
+    val stringTableIndex = when (elfClass) {
+        1 -> readElfUnsigned(50, 2, littleEndian)
+        else -> readElfUnsigned(62, 2, littleEndian)
+    }.toInt()
+    if (sectionEntrySize <= 0 || sectionCount <= 0 || stringTableIndex !in 0 until sectionCount) {
+        throw GradleException("Image Quantization ELF section table is invalid")
+    }
+
+    fun sectionField(index: Int, offset32: Int, offset64: Int, size32: Int, size64: Int): Long {
+        val header = sectionOffset + index * sectionEntrySize
+        return if (elfClass == 1) {
+            readElfUnsigned(header + offset32, size32, littleEndian)
+        } else {
+            readElfUnsigned(header + offset64, size64, littleEndian)
+        }
+    }
+
+    val stringTableOffset = sectionField(stringTableIndex, 16, 24, 4, 8).toInt()
+    val stringTableSize = sectionField(stringTableIndex, 20, 32, 4, 8).toInt()
+    if (stringTableOffset < 0 || stringTableSize <= 0 || stringTableOffset + stringTableSize > size) {
+        throw GradleException("Image Quantization ELF section name table is invalid")
+    }
+    fun sectionName(index: Int): String {
+        val nameOffset = sectionField(index, 0, 0, 4, 4).toInt()
+        if (nameOffset !in 0 until stringTableSize) return ""
+        val start = stringTableOffset + nameOffset
+        var end = start
+        while (end < stringTableOffset + stringTableSize && this[end] != 0.toByte()) end++
+        return copyOfRange(start, end).toString(Charsets.US_ASCII)
+    }
+
+    val sections = (0 until sectionCount).mapNotNull { index ->
+        val flags = sectionField(index, 8, 8, 4, 8)
+        if (flags and 0x2L == 0L) return@mapNotNull null
+        val name = sectionName(index)
+        /* The linker build-id can include non-runtime debug inputs, so it is deliberately excluded. */
+        if (name == ".note.gnu.build-id") return@mapNotNull null
+        val type = sectionField(index, 4, 4, 4, 4)
+        val offset = sectionField(index, 16, 24, 4, 8)
+        val sectionSize = sectionField(index, 20, 32, 4, 8)
+        val address = sectionField(index, 12, 16, 4, 8)
+        val alignment = sectionField(index, 32, 48, 4, 8)
+        val entrySize = sectionField(index, 36, 56, 4, 8)
+        val payload = if (type == 8L) {
+            byteArrayOf() // SHT_NOBITS (.bss) is represented by its declared size.
+        } else {
+            if (offset < 0 || sectionSize < 0 || offset > Int.MAX_VALUE ||
+                sectionSize > Int.MAX_VALUE || offset + sectionSize > size.toLong()
+            ) {
+                throw GradleException("Image Quantization ELF section $name is invalid")
+            }
+            copyOfRange(offset.toInt(), (offset + sectionSize).toInt())
+        }
+        ReproducibleElfSection(name, type, flags, address, sectionSize, alignment, entrySize, payload)
+    }.sortedWith(compareBy<ReproducibleElfSection>({ it.address }, { it.name }))
+    if (sections.isEmpty()) throw GradleException("Image Quantization ELF has no loadable sections")
+
+    return MessageDigest.getInstance("SHA-256").apply {
+        update("imagequant-runtime-elf-v1\n".toByteArray(StandardCharsets.US_ASCII))
+        sections.forEach { section ->
+            update(section.name.toByteArray(StandardCharsets.US_ASCII))
+            update(0.toByte())
+            updateCanonicalLong(section.type)
+            updateCanonicalLong(section.flags)
+            updateCanonicalLong(section.address)
+            updateCanonicalLong(section.size)
+            updateCanonicalLong(section.alignment)
+            updateCanonicalLong(section.entrySize)
+            update(section.payload)
+        }
+    }.finishHex()
+}
+
+fun canonicalNativeSourceSha256(sourceRoot: File): String = MessageDigest.getInstance("SHA-256").apply {
+    update("imagequant-native-source-v1\n".toByteArray(StandardCharsets.US_ASCII))
+    sourceRoot.walkTopDown()
+        .filter(File::isFile)
+        .sortedBy { it.relativeTo(sourceRoot).invariantSeparatorsPath }
+        .forEach { source ->
+            val relativePath = source.relativeTo(sourceRoot).invariantSeparatorsPath
+            val normalizedText = source.readText(Charsets.UTF_8)
+                .replace("\r\n", "\n")
+                .replace('\r', '\n')
+            update(relativePath.toByteArray(StandardCharsets.UTF_8))
+            update(0.toByte())
+            update(normalizedText.toByteArray(StandardCharsets.UTF_8))
+            update(0.toByte())
+        }
+}.finishHex()
+
+data class ReproducibleBuildFingerprints(
+    val sourceTreeSha256: String,
+    val runtimeSha256: Map<String, String>,
+)
+
+fun readReproducibleBuildFingerprints(buildSource: File): ReproducibleBuildFingerprints {
+    val text = buildSource.readText(Charsets.UTF_8)
+    fun fingerprint(key: String): String = Regex("(?m)^${Regex.escape(key)}=([0-9a-f]{64})$")
+        .find(text)
+        ?.groupValues
+        ?.get(1)
+        ?: throw GradleException("BUILD-SOURCE.md has no valid $key fingerprint")
+    return ReproducibleBuildFingerprints(
+        sourceTreeSha256 = fingerprint("source-tree-sha256"),
+        runtimeSha256 = supportedAbis.associateWith { abi ->
+            fingerprint("runtime.$abi.sha256")
+        },
+    )
 }
 
 fun verifyNativePayload(payload: ByteArray, abi: String) {
@@ -488,6 +642,53 @@ fun verifyImageQuantVariantApks(variantName: String, apkDirectory: File, sdkDire
     )
 }
 
+fun verifyReproducibleImageQuantBuild(apkDirectory: File, reportFile: File) {
+    val expected = readReproducibleBuildFingerprints(
+        file("$imageQuantLicenseAssets/BUILD-SOURCE.md"),
+    )
+    val sourceFingerprint = canonicalNativeSourceSha256(file("src/main/cpp"))
+    val apkFiles = mutableListOf<File>()
+    collectApkFiles(apkDirectory, apkFiles)
+    val universalApk = apkFiles.singleOrNull { it.nameWithoutExtension.endsWith("-universal") }
+        ?: throw GradleException("Unable to find exactly one universal release APK in $apkDirectory")
+    val runtimeFingerprints = ZipFile(universalApk).use { zip ->
+        supportedAbis.associateWith { abi ->
+            val path = "lib/$abi/lib$imageQuantNativeLibrary.so"
+            val entry = zip.getEntry(path)
+                ?: throw GradleException("Universal release APK has no $path")
+            zip.getInputStream(entry).use { it.readBytes() }.reproducibleRuntimeSha256()
+        }
+    }
+    val report = buildString {
+        appendLine("format=imagequant-reproducible-build-v1")
+        appendLine("source-tree-sha256=$sourceFingerprint")
+        supportedAbis.forEach { abi ->
+            appendLine("runtime.$abi.sha256=${runtimeFingerprints.getValue(abi)}")
+        }
+    }
+    reportFile.parentFile.mkdirs()
+    reportFile.writeText(report, Charsets.UTF_8)
+
+    val mismatches = buildList {
+        if (sourceFingerprint != expected.sourceTreeSha256) {
+            add("source tree expected=${expected.sourceTreeSha256} actual=$sourceFingerprint")
+        }
+        supportedAbis.forEach { abi ->
+            val actual = runtimeFingerprints.getValue(abi)
+            val expectedHash = expected.runtimeSha256.getValue(abi)
+            if (actual != expectedHash) add("$abi expected=$expectedHash actual=$actual")
+        }
+    }
+    if (mismatches.isNotEmpty()) {
+        throw GradleException(
+            "Image Quantization reproducible build fingerprint mismatch:\n" +
+                mismatches.joinToString("\n") +
+                "\nActual manifest: $reportFile",
+        )
+    }
+    println("Verified reproducible Image Quantization runtime fingerprints: $runtimeFingerprints")
+}
+
 var isSignsValid = false
 
 android {
@@ -638,10 +839,29 @@ tasks {
         }
     }
 
+    val verifyImageQuantReproducibleBuild = register("verifyImageQuantReproducibleBuild") {
+        group = "verification"
+        description = "Verifies release native runtime fingerprints against BUILD-SOURCE.md"
+        dependsOn("assembleRelease")
+        inputs.dir(file("src/main/cpp"))
+        inputs.file(file("$imageQuantLicenseAssets/BUILD-SOURCE.md"))
+        outputs.file(layout.buildDirectory.file("reports/imagequant/reproducible-build.sha256"))
+        outputs.upToDateWhen { false }
+
+        doLast {
+            verifyReproducibleImageQuantBuild(
+                apkDirectory = layout.buildDirectory.dir("outputs/apk/release").get().asFile,
+                reportFile = layout.buildDirectory.file(
+                    "reports/imagequant/reproducible-build.sha256",
+                ).get().asFile,
+            )
+        }
+    }
+
     register("verifyImageQuantApks") {
         group = "verification"
         description = "Verifies debug and release Image Quantization APK artifacts"
-        dependsOn(verificationTasks)
+        dependsOn(verificationTasks, verifyImageQuantReproducibleBuild)
     }
 
     val verifyImageQuantReleaseSigning = register("verifyImageQuantReleaseSigning") {
