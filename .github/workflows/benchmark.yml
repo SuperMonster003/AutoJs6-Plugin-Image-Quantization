@@ -50,7 +50,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run fixed API 33 benchmark and compare baseline
+      - name: Prime fixed API 33 runtime, benchmark, and compare baseline
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -64,10 +64,33 @@ jobs:
           ndk: 26.1.10909125
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
+            # The connected run installs both APKs and deliberately serves as an
+            # unreported full-matrix priming pass. Android may optimize a newly
+            # installed test package in the background, which must not be
+            # mistaken for a native quantization regression.
             ./gradlew :app:connectedDebugAndroidTest \
               -Pandroid.testInstrumentationRunnerArguments.class=io.github.supermonster003.autojs6.plugin.imagequant.PngQuantBenchmarkInstrumentedTest \
               -Pandroid.testInstrumentationRunnerArguments.pngquantBenchmark=true \
               --no-daemon --console=plain
+
+            # Record a second pass without rebuilding or reinstalling. Keep an
+            # explicit runner assertion because `adb shell am instrument` does
+            # not reliably propagate an AndroidJUnitRunner failure as its host
+            # process exit code.
+            benchmark_output="$(adb shell am instrument -w -r \
+              -e class io.github.supermonster003.autojs6.plugin.imagequant.PngQuantBenchmarkInstrumentedTest \
+              -e pngquantBenchmark true \
+              io.github.supermonster003.autojs6.plugin.imagequant.test/androidx.test.runner.AndroidJUnitRunner)"
+            printf '%s\n' "$benchmark_output"
+            printf '%s\n' "$benchmark_output" | grep -Fq 'OK (1 test)' || {
+              echo 'Steady-state benchmark test did not pass' >&2
+              exit 1
+            }
+            printf '%s\n' "$benchmark_output" | grep -Fq 'INSTRUMENTATION_CODE: -1' || {
+              echo 'Steady-state benchmark runner did not finish successfully' >&2
+              exit 1
+            }
+
             adb exec-out run-as io.github.supermonster003.autojs6.plugin.imagequant \
               cat files/imagequant-benchmark.json > benchmark-current.json
             python3 benchmarks/compare_benchmark.py \
