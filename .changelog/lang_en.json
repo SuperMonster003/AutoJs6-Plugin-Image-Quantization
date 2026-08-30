@@ -18,6 +18,7 @@
         "Hardened the JNI bridge with stride-aware input rows, checked native return values and sizes, a C-only libpng longjmp boundary, and Java exception conversion"
       ],
       "improvement": [
+        "Adds four-ABI JNI regression coverage, stable palette and pixel goldens, deterministic malformed-layout fuzzing, and clean-rebuild runtime ELF fingerprint verification against `BUILD-SOURCE.md`",
         "Added JVM and APK gates for contract metadata, ABI inventory, ELF architecture, NDK provenance, JNI exports, static dependencies, and license assets",
         "Release APK filenames now include the version, ABI variant, and CRC32 digest"
       ]

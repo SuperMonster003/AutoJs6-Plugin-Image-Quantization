@@ -18,6 +18,7 @@
         "強化 JNI 橋接層, 支援含 stride 的輸入列, 檢查原生回傳值和大小, 將 libpng longjmp 限制在純 C 邊界並轉換 Java 例外"
       ],
       "improvement": [
+        "新增四 ABI JNI 迴歸涵蓋, 穩定調色盤與像素黃金標準, 確定性的畸形配置模糊測試, 以及依照 `BUILD-SOURCE.md` 的清理重建執行階段 ELF 指紋驗證",
         "加入 JVM 和 APK 門檻, 驗證契約中繼資料, ABI 清單, ELF 架構, NDK 來源, JNI 匯出, 靜態相依性和授權資產",
         "產生的 Release APK 檔名包含版本號/ABI 變體和 CRC32 摘要"
       ]

@@ -18,6 +18,7 @@
         "Reforzó el puente JNI con filas que respetan stride, comprobación de retornos y tamaños, límite C para longjmp de libpng y conversión a excepciones Java"
       ],
       "improvement": [
+        "Anade cobertura de regresion JNI para cuatro ABI, referencias estables de paleta y pixeles, fuzzing determinista de disposiciones no validas y verificacion de huellas ELF de ejecucion tras una compilacion limpia frente a `BUILD-SOURCE.md`",
         "Añadió verificaciones JVM y APK para metadatos, ABI, arquitectura ELF, origen NDK, exportaciones JNI, dependencias estáticas y licencias",
         "Los nombres de los APK publicados ahora incluyen la versión, la variante ABI y el resumen CRC32"
       ]

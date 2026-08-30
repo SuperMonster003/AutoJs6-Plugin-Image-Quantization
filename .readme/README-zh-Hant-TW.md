@@ -127,6 +127,7 @@ x86_64
 * `新增` 提供 arm64-v8a, armeabi-v7a, x86, x86_64 和 universal APK. 每個單 ABI APK 包含一個對應 ABI 的 libpngquant_bridge.so, universal APK 包含四個 ABI 酬載且每個 ABI 各有一個使用 c++_static 建置的自包含 libpngquant_bridge.so
 * `新增` 封裝本地化中繼資料及完整 GPLv3, 上游授權, 對應原始碼提供說明和可重現建置資料
 * `修復` 強化 JNI 橋接層, 支援含 stride 的輸入列, 檢查原生回傳值和大小, 將 libpng longjmp 限制在純 C 邊界並轉換 Java 例外
+* `優化` 新增四 ABI JNI 迴歸涵蓋, 穩定調色盤與像素黃金標準, 確定性的畸形配置模糊測試, 以及依照 `BUILD-SOURCE.md` 的清理重建執行階段 ELF 指紋驗證
 * `優化` 加入 JVM 和 APK 門檻, 驗證契約中繼資料, ABI 清單, ELF 架構, NDK 來源, JNI 匯出, 靜態相依性和授權資產
 * `優化` 產生的 Release APK 檔名包含版本號/ABI 變體和 CRC32 摘要
 

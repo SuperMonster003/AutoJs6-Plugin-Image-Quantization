@@ -14,5 +14,6 @@
 * `Fonctionnalité` Ajout d'APK à ABI unique pour arm64-v8a, armeabi-v7a, x86 et x86_64, ainsi que d'un APK universal contenant quatre bibliothèques libpngquant_bridge.so autonomes compilées avec c++_static, une pour chaque ABI
 * `Fonctionnalité` Ajout des métadonnées localisées et des documents complets GPLv3, licences d'origine, offre de source correspondante et compilation reproductible
 * `Correctif` Renforcement du pont JNI avec des lignes respectant stride, la vérification des retours et tailles, une limite C pour longjmp de libpng et la conversion en exceptions Java
+* `Amélioration` Ajoute la regression JNI sur quatre ABI, des references stables de palette et de pixels, le fuzzing deterministe des dispositions invalides et la verification des empreintes ELF d'execution apres reconstruction propre face a `BUILD-SOURCE.md`
 * `Amélioration` Ajout de contrôles JVM et APK pour les métadonnées, ABI, architecture ELF, origine NDK, exports JNI, dépendances statiques et licences
 * `Amélioration` Les noms des APK publiés incluent maintenant la version, la variante ABI et le résumé CRC32
