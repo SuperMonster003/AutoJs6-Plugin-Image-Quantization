@@ -65,6 +65,28 @@ class PngQuantOptionsInstrumentedTest {
     }
 
     @Test
+    fun bestEffortReturnsQualityMetricsWhileStrictMinimumHasTypedFailure() =
+        withBitmap(gradientBitmap()) { bitmap ->
+            val result = quantizeWithResult(
+                bitmap,
+                Options(maxColors = 2, minQuality = 0, maxQuality = 100),
+            )
+
+            assertTrue(result.bytes.isNotEmpty())
+            assertTrue(result.quality in 0..100)
+            assertTrue(result.quantizationError >= 0.0 && result.quantizationError.isFinite())
+            assertTrue("Expected at most two palette entries", result.bytes.paletteSize() in 1..2)
+
+            val error = runCatching {
+                quantizeWithResult(
+                    bitmap,
+                    Options(maxColors = 2, minQuality = 100, maxQuality = 100),
+                )
+            }.exceptionOrNull()
+            assertTrue("Expected QualityTooLowException but was $error", error is PngQuantBridge.QualityTooLowException)
+        }
+
+    @Test
     fun pluginInfoAdvertisesTheOptionalOptionsApi() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val info = context.imageQuantPluginInfo()
@@ -77,6 +99,17 @@ class PngQuantOptionsInstrumentedTest {
 
     private fun quantize(bitmap: Bitmap, options: Options): ByteArray =
         PngQuantBridge.nativeQuantizeWithOptions(
+            bitmap,
+            options.maxColors,
+            options.speed,
+            options.minQuality,
+            options.maxQuality,
+            options.ditheringLevel,
+            options.posterizeBits,
+        )
+
+    private fun quantizeWithResult(bitmap: Bitmap, options: Options): PngQuantBridge.Result =
+        PngQuantBridge.nativeQuantizeWithResult(
             bitmap,
             options.maxColors,
             options.speed,

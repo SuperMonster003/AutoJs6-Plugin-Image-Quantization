@@ -5,5 +5,5 @@ internal object ImageQuantRuntimeCapabilities {
     const val META_DATA_OPTIONS_API_VERSION =
         "org.autojs.plugin.imagequant.OPTIONS_API_VERSION"
 
-    const val OPTIONS_API_VERSION = 1
+    const val OPTIONS_API_VERSION = 2
 }

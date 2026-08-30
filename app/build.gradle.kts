@@ -24,11 +24,11 @@ val imageQuantNativeNdkVersion = "26.1.10909125"
 val imageQuantNativeNdkReleasePattern = Regex("r26b")
 val imageQuantNativeStl = "c++_static"
 val imageQuantNativeAbiVersion = 1
-val imageQuantOptionsApiVersion = 1
+val imageQuantOptionsApiVersion = 2
 val imageQuantNativeApiLevel = 24
 val requiredHostVersionCode = 5239L
 val supportedAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-val imageQuantApiAarSha256 = "9fa9e2fd758c8f2e94a49342620542c677ef3491bd4d7587c694c832bb4ee56a"
+val imageQuantApiAarSha256 = "326fe66d57ca18a82c3ee13d4cf1579920689e9f821a814645a7f65fb88b2e20"
 val imageQuantLicenseAssets = file("$projectDir/src/main/assets/licenses/imagequant")
 val requiredImageQuantLicenseAssetNames = setOf(
     "BUILD-SOURCE.md",
@@ -56,6 +56,7 @@ val requiredJniSymbols = setOf(
     "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeProbe",
     "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantize",
     "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithOptions",
+    "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithResult",
 )
 
 fun ByteArray.sha256Hex(): String = MessageDigest.getInstance("SHA-256")
@@ -273,9 +274,14 @@ fun verifyImageQuantSourceAndLicenses() {
     if ("liq_image_create_rgba_rows" !in bridge ||
         "liq_set_dithering_level" !in bridge ||
         "liq_set_min_posterization" !in bridge ||
+        "liq_get_quantization_quality" !in bridge ||
+        "liq_get_quantization_error" !in bridge ||
+        "liq_get_remapping_quality" !in bridge ||
+        "liq_get_remapping_error" !in bridge ||
         "nativeProbe" !in bridge ||
         "nativeQuantize" !in bridge ||
-        "nativeQuantizeWithOptions" !in bridge
+        "nativeQuantizeWithOptions" !in bridge ||
+        "nativeQuantizeWithResult" !in bridge
     ) {
         throw GradleException("Image Quantization JNI source does not implement the contract safely")
     }

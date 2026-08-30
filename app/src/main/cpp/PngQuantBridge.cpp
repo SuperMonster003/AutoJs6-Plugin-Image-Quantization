@@ -2,6 +2,7 @@
 #include <android/bitmap.h>
 #include <android/log.h>
 
+#include <cmath>
 #include <climits>
 #include <cstdint>
 #include <cstdlib>
@@ -32,6 +33,13 @@ void throwJava(JNIEnv *env, const char *class_name, const char *message) {
     }
 }
 
+void throwQualityTooLow(JNIEnv *env) {
+    throwJava(
+            env,
+            "org/autojs/autojs/runtime/api/PngQuantBridge$QualityTooLowException",
+            "Image quantization could not meet the requested minimum quality");
+}
+
 class BitmapLocker {
 public:
     BitmapLocker(JNIEnv *env, jobject bitmap) : env_(env), bitmap_(bitmap) {}
@@ -49,7 +57,19 @@ public:
 
     ~BitmapLocker() {
         if (locked_) {
+            jthrowable pending_exception = nullptr;
+            if (env_->ExceptionCheck()) {
+                pending_exception = env_->ExceptionOccurred();
+                env_->ExceptionClear();
+            }
             AndroidBitmap_unlockPixels(env_, bitmap_);
+            if (pending_exception != nullptr) {
+                if (env_->ExceptionCheck()) {
+                    env_->ExceptionClear();
+                }
+                env_->Throw(pending_exception);
+                env_->DeleteLocalRef(pending_exception);
+            }
         }
     }
 
@@ -79,7 +99,12 @@ using LiqAttr = std::unique_ptr<liq_attr, LiqAttrDeleter>;
 using LiqImage = std::unique_ptr<liq_image, LiqImageDeleter>;
 using LiqResult = std::unique_ptr<liq_result, LiqResultDeleter>;
 
-jbyteArray quantize(JNIEnv *env, jobject bitmap, const pngquant::Options &options) {
+jbyteArray quantize(
+        JNIEnv *env,
+        jobject bitmap,
+        const pngquant::Options &options,
+        jint *actual_quality,
+        jdouble *quantization_error) {
     if (bitmap == nullptr) {
         throwJava(env, "java/lang/IllegalArgumentException", "Bitmap is null");
         return nullptr;
@@ -154,11 +179,16 @@ jbyteArray quantize(JNIEnv *env, jobject bitmap, const pngquant::Options &option
     }
 
     liq_result *raw_result = nullptr;
-    if (liq_image_quantize(image.get(), attr.get(), &raw_result) != LIQ_OK || raw_result == nullptr) {
+    const liq_error quantization_status = liq_image_quantize(image.get(), attr.get(), &raw_result);
+    LiqResult result(raw_result);
+    if (quantization_status == LIQ_QUALITY_TOO_LOW) {
+        throwQualityTooLow(env);
+        return nullptr;
+    }
+    if (quantization_status != LIQ_OK || !result) {
         throwJava(env, "java/io/IOException", "Image quantization failed");
         return nullptr;
     }
-    LiqResult result(raw_result);
 
     if (liq_set_dithering_level(result.get(), options.dithering_level) != LIQ_OK) {
         throwJava(env, "java/io/IOException", "Unable to configure quantization dithering");
@@ -170,6 +200,26 @@ jbyteArray quantize(JNIEnv *env, jobject bitmap, const pngquant::Options &option
             result.get(), image.get(), indexed.data(), indexed.size()) != LIQ_OK) {
         throwJava(env, "java/io/IOException", "Unable to remap quantized pixels");
         return nullptr;
+    }
+
+    if (actual_quality != nullptr || quantization_error != nullptr) {
+        int measured_quality = liq_get_quantization_quality(result.get());
+        double measured_error = liq_get_quantization_error(result.get());
+        if (measured_quality < 0 || measured_error < 0.0) {
+            measured_quality = liq_get_remapping_quality(result.get());
+            measured_error = liq_get_remapping_error(result.get());
+        }
+        if (measured_quality < 0 || measured_quality > 100 ||
+            measured_error < 0.0 || !std::isfinite(measured_error)) {
+            throwJava(env, "java/io/IOException", "Image quantization produced invalid quality metrics");
+            return nullptr;
+        }
+        if (actual_quality != nullptr) {
+            *actual_quality = static_cast<jint>(measured_quality);
+        }
+        if (quantization_error != nullptr) {
+            *quantization_error = static_cast<jdouble>(measured_error);
+        }
     }
 
     const liq_palette *source_palette = liq_get_palette(result.get());
@@ -225,9 +275,11 @@ jbyteArray quantize(JNIEnv *env, jobject bitmap, const pngquant::Options &option
 jbyteArray quantizeSafely(
         JNIEnv *env,
         jobject bitmap,
-        const pngquant::Options &options) {
+        const pngquant::Options &options,
+        jint *actual_quality,
+        jdouble *quantization_error) {
     try {
-        return quantize(env, bitmap, options);
+        return quantize(env, bitmap, options, actual_quality, quantization_error);
     } catch (const std::bad_alloc &) {
         throwJava(env, "java/lang/OutOfMemoryError", "Image quantization ran out of native memory");
     } catch (const std::exception &error) {
@@ -240,6 +292,55 @@ jbyteArray quantizeSafely(
     return nullptr;
 }
 
+bool normalizeOptionsOrThrow(
+        JNIEnv *env,
+        jint max_colors,
+        jint speed,
+        jint min_quality,
+        jint max_quality,
+        jfloat dithering_level,
+        jint posterize_bits,
+        pngquant::Options &options) {
+    const pngquant::OptionsError error = pngquant::normalizeOptions(
+            max_colors,
+            speed,
+            min_quality,
+            max_quality,
+            dithering_level,
+            posterize_bits,
+            options);
+    if (error == pngquant::OptionsError::kNone) {
+        return true;
+    }
+    throwJava(env, "java/lang/IllegalArgumentException", pngquant::optionsErrorMessage(error));
+    return false;
+}
+
+jobject createJavaQuantizationResult(
+        JNIEnv *env,
+        jbyteArray bytes,
+        jint quality,
+        jdouble quantization_error) {
+    jclass result_class = env->FindClass(
+            "org/autojs/autojs/runtime/api/PngQuantBridge$Result");
+    if (result_class == nullptr || env->ExceptionCheck()) {
+        return nullptr;
+    }
+    jmethodID constructor = env->GetMethodID(result_class, "<init>", "([BID)V");
+    if (constructor == nullptr || env->ExceptionCheck()) {
+        env->DeleteLocalRef(result_class);
+        return nullptr;
+    }
+    jobject result = env->NewObject(
+            result_class,
+            constructor,
+            bytes,
+            quality,
+            quantization_error);
+    env->DeleteLocalRef(result_class);
+    return result;
+}
+
 }  // namespace
 
 extern "C" JNIEXPORT jbyteArray JNICALL
@@ -248,7 +349,7 @@ Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantize(
         jclass,
         jobject bitmap,
         jint quality) {
-    return quantizeSafely(env, bitmap, pngquant::legacyOptions(quality));
+    return quantizeSafely(env, bitmap, pngquant::legacyOptions(quality), nullptr, nullptr);
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL
@@ -263,19 +364,58 @@ Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithOptions(
         jfloat dithering_level,
         jint posterize_bits) {
     pngquant::Options options{};
-    const pngquant::OptionsError error = pngquant::normalizeOptions(
+    if (!normalizeOptionsOrThrow(
+            env,
             max_colors,
             speed,
             min_quality,
             max_quality,
             dithering_level,
             posterize_bits,
-            options);
-    if (error != pngquant::OptionsError::kNone) {
-        throwJava(env, "java/lang/IllegalArgumentException", pngquant::optionsErrorMessage(error));
+            options)) {
         return nullptr;
     }
-    return quantizeSafely(env, bitmap, options);
+    return quantizeSafely(env, bitmap, options, nullptr, nullptr);
+}
+
+extern "C" JNIEXPORT jobject JNICALL
+Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithResult(
+        JNIEnv *env,
+        jclass,
+        jobject bitmap,
+        jint max_colors,
+        jint speed,
+        jint min_quality,
+        jint max_quality,
+        jfloat dithering_level,
+        jint posterize_bits) {
+    pngquant::Options options{};
+    if (!normalizeOptionsOrThrow(
+            env,
+            max_colors,
+            speed,
+            min_quality,
+            max_quality,
+            dithering_level,
+            posterize_bits,
+            options)) {
+        return nullptr;
+    }
+
+    jint quality = -1;
+    jdouble quantization_error = -1.0;
+    jbyteArray bytes = quantizeSafely(
+            env,
+            bitmap,
+            options,
+            &quality,
+            &quantization_error);
+    if (bytes == nullptr || env->ExceptionCheck()) {
+        return nullptr;
+    }
+    jobject result = createJavaQuantizationResult(env, bytes, quality, quantization_error);
+    env->DeleteLocalRef(bytes);
+    return result;
 }
 
 extern "C" JNIEXPORT jstring JNICALL

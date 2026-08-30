@@ -31,18 +31,20 @@
 - [x] (API/宿主) 宿主已为 `images.save`, `images.saveImage`, `images.compress` 与 `images.compressToBytes` 提供带默认值的 `PngQuantizationOptions` 具名参数对象; 数字 `quality` 与省略参数的路径保持 v1.0.0 行为, 选项对象仅在插件声明 `OPTIONS_API_VERSION>=1` 后开放.
 - [x] (测试) 参数矩阵覆盖: 旧入口等价性, 参数上下界钳制, 质量区间错误, 非有限抖动值, 能力元数据和调色板预算均已有仪器测试; 已在 G8441 (Android 9 / API 28, arm64-v8a) 上通过 `connectedDebugAndroidTest` 执行全部 5 项测试.
 
-插件通过元数据 `org.autojs.plugin.imagequant.OPTIONS_API_VERSION=1` 声明上述可选扩展. 基础探针仍为 `nativeAbi=1`, 最低宿主仍为 5239, 因而尚未实现 options API 的旧宿主可继续调用原有入口; 宿主侧只有在识别该能力版本并声明新 JNI 方法后才可向脚本开放参数对象.
+M1 具名参数扩展由元数据 `org.autojs.plugin.imagequant.OPTIONS_API_VERSION>=1` 声明; 当前插件因继续实现 M2 结果扩展而发布 version 2. 基础探针仍为 `nativeAbi=1`, 最低宿主仍为 5239, 因而尚未实现 options API 的旧宿主可继续调用原有入口; version 1 宿主仍可使用 M1 参数入口, 只有识别 version 2 的宿主才开放 M2 结果接口.
 
 验收条件: 脚本可显式指定颜色数, 速度, 质量区间与抖动并得到符合预期的输出; 不传任何参数时输出与 v1.0.0 完全一致.
 
 ## M2: 质量策略与失败回退
 
-当前 `minQuality == maxQuality == quality`, 当图像无法达到该质量下限时 `liq_image_quantize` 会失败并抛出通用 "Image quantization failed", 对调用方不友好.
+M1 的显式 `quality` 同时充当质量下限与上限. M2 保留该严格快捷语义, 同时让未指定下限的具名参数采用尽力而为策略, 并为需要自行判断替换策略的脚本提供指标结果.
 
-- [ ] (插件) 采用 pngquant 惯用的回退语义: 默认 `minQuality = 0`, 使量化在尽力而为下总能产出结果, 仅在显式设置下限且无法满足时才失败.
-- [ ] (插件/API) 通过 `liq_get_quantization_quality` 与 `liq_get_quantization_error` 返回实际达到的质量与误差, 便于脚本判断是否值得替换原图.
-- [ ] (插件) 为 "未达到质量下限" 这一可预期情况提供独立的错误类型或返回码, 与真正的内部失败区分开.
-- [ ] (测试) 使用低颜色预算 + 高质量下限构造 "无法满足" 场景, 验证回退与错误分类均符合预期.
+- [x] (插件) 采用 pngquant 惯用的回退语义: 未显式提供 `quality` 或 `minQuality` 时默认 `minQuality = 0`; 显式 `quality` 继续作为 `minQuality == maxQuality` 的严格快捷值, 显式下限无法满足时才失败.
+- [x] (插件/API) 新增 `nativeQuantizeWithResult` 与脚本 `images.quantize(image, options?)`, 返回 PNG 字节, 大小, 实际质量与量化误差. 原生层优先读取 `liq_get_quantization_quality` / `liq_get_quantization_error`; fast speed 尚未生成量化阶段指标时, 在 remap 后读取对应 remapping 指标, 避免返回未知值.
+- [x] (插件) 为 "未达到质量下限" 提供 `PngQuantBridge.QualityTooLowException`, 并以稳定错误码 `PNG_QUANTIZATION_QUALITY_TOO_LOW` 与 I/O 或内部失败区分.
+- [x] (测试) 以 `maxColors = 2` 配合 `minQuality = maxQuality = 100` 构造无法满足场景, 同时验证 `minQuality = 0` 返回有效指标, 严格模式返回专用异常; 插件 6 项仪器测试及宿主跨 APK 闭环已在 G8441 (Android 9 / API 28, arm64-v8a) 上通过.
+
+插件通过 `OPTIONS_API_VERSION=2` 协商 M2 结果能力; version 1 仍表示仅支持 M1 具名参数. `nativeAbi` 与最低宿主版本保持不变, 已有保存和压缩方法的返回类型及数字质量路径均保持兼容.
 
 验收条件: 对无法满足质量下限的图像, 默认路径返回尽力而为的结果并附带实际质量, 显式严格模式返回可区分的类型化错误.
 
