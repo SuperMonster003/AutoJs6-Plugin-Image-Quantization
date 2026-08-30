@@ -2,6 +2,7 @@ package org.autojs.autojs.runtime.api;
 
 import android.graphics.Bitmap;
 
+import java.io.FileDescriptor;
 import java.io.IOException;
 
 /** Test-only declaration of the JNI surface owned by the AutoJs6 host. */
@@ -24,6 +25,19 @@ public final class PngQuantBridge {
 
         public QualityTooLowException(String message) {
             super(message);
+        }
+    }
+
+    public static final class OutputResult {
+
+        public final long size;
+        public final int quality;
+        public final double quantizationError;
+
+        public OutputResult(long size, int quality, double quantizationError) {
+            this.size = size;
+            this.quality = quality;
+            this.quantizationError = quantizationError;
         }
     }
 
@@ -53,4 +67,25 @@ public final class PngQuantBridge {
             int maxQuality,
             float ditheringLevel,
             int posterizeBits);
+
+    public static native Result nativeQuantizeWithColorOptions(
+            Bitmap bitmap,
+            int maxColors,
+            int speed,
+            int minQuality,
+            int maxQuality,
+            float ditheringLevel,
+            int posterizeBits,
+            boolean preserveAlpha);
+
+    public static native OutputResult nativeQuantizeToFileDescriptor(
+            Bitmap bitmap,
+            FileDescriptor fileDescriptor,
+            int maxColors,
+            int speed,
+            int minQuality,
+            int maxQuality,
+            float ditheringLevel,
+            int posterizeBits,
+            boolean preserveAlpha);
 }

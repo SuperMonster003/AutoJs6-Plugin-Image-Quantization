@@ -10,6 +10,7 @@
 #include <limits>
 #include <memory>
 #include <new>
+#include <utility>
 #include <vector>
 
 #include "libimagequant.h"
@@ -40,47 +41,32 @@ void throwQualityTooLow(JNIEnv *env) {
             "Image quantization could not meet the requested minimum quality");
 }
 
-class BitmapLocker {
+template<typename T>
+class LocalRef {
 public:
-    BitmapLocker(JNIEnv *env, jobject bitmap) : env_(env), bitmap_(bitmap) {}
+    LocalRef(JNIEnv *env, T value = nullptr) : env_(env), value_(value) {}
 
-    bool lock() {
-        if (AndroidBitmap_lockPixels(env_, bitmap_, &pixels_) != ANDROID_BITMAP_RESULT_SUCCESS ||
-            pixels_ == nullptr) {
-            return false;
-        }
-        locked_ = true;
-        return true;
-    }
-
-    void *pixels() const { return pixels_; }
-
-    ~BitmapLocker() {
-        if (locked_) {
-            jthrowable pending_exception = nullptr;
-            if (env_->ExceptionCheck()) {
-                pending_exception = env_->ExceptionOccurred();
-                env_->ExceptionClear();
-            }
-            AndroidBitmap_unlockPixels(env_, bitmap_);
-            if (pending_exception != nullptr) {
-                if (env_->ExceptionCheck()) {
-                    env_->ExceptionClear();
-                }
-                env_->Throw(pending_exception);
-                env_->DeleteLocalRef(pending_exception);
-            }
+    ~LocalRef() {
+        if (value_ != nullptr) {
+            env_->DeleteLocalRef(value_);
         }
     }
 
-    BitmapLocker(const BitmapLocker &) = delete;
-    BitmapLocker &operator=(const BitmapLocker &) = delete;
+    T get() const { return value_; }
+
+    void reset(T value = nullptr) {
+        if (value_ != nullptr) {
+            env_->DeleteLocalRef(value_);
+        }
+        value_ = value;
+    }
+
+    LocalRef(const LocalRef &) = delete;
+    LocalRef &operator=(const LocalRef &) = delete;
 
 private:
     JNIEnv *env_;
-    jobject bitmap_;
-    void *pixels_ = nullptr;
-    bool locked_ = false;
+    T value_;
 };
 
 struct LiqAttrDeleter {
@@ -99,74 +85,204 @@ using LiqAttr = std::unique_ptr<liq_attr, LiqAttrDeleter>;
 using LiqImage = std::unique_ptr<liq_image, LiqImageDeleter>;
 using LiqResult = std::unique_ptr<liq_result, LiqResultDeleter>;
 
-jbyteArray quantize(
+struct QuantizedImage {
+    uint32_t width = 0;
+    uint32_t height = 0;
+    std::vector<uint8_t> indexed;
+    PngQuantPaletteEntry palette[256]{};
+    uint32_t palette_size = 0;
+    jint quality = -1;
+    jdouble quantization_error = -1.0;
+};
+
+bool invokeBitmapGetPixels(
+        JNIEnv *env,
+        jobject bitmap,
+        jmethodID get_pixels,
+        jintArray pixels,
+        jint width,
+        jint height) {
+    env->CallVoidMethod(bitmap, get_pixels, pixels, 0, width, 0, 0, width, height);
+    return !env->ExceptionCheck();
+}
+
+jobject copyHardwareBitmapToArgb8888(JNIEnv *env, jobject bitmap, jclass bitmap_class) {
+    LocalRef<jclass> config_class(env, env->FindClass("android/graphics/Bitmap$Config"));
+    if (config_class.get() == nullptr || env->ExceptionCheck()) {
+        return nullptr;
+    }
+    jfieldID argb_8888_field = env->GetStaticFieldID(
+            config_class.get(),
+            "ARGB_8888",
+            "Landroid/graphics/Bitmap$Config;");
+    if (argb_8888_field == nullptr || env->ExceptionCheck()) {
+        return nullptr;
+    }
+    LocalRef<jobject> argb_8888(
+            env,
+            env->GetStaticObjectField(config_class.get(), argb_8888_field));
+    if (argb_8888.get() == nullptr || env->ExceptionCheck()) {
+        return nullptr;
+    }
+    jmethodID copy = env->GetMethodID(
+            bitmap_class,
+            "copy",
+            "(Landroid/graphics/Bitmap$Config;Z)Landroid/graphics/Bitmap;");
+    if (copy == nullptr || env->ExceptionCheck()) {
+        return nullptr;
+    }
+    jobject readable = env->CallObjectMethod(bitmap, copy, argb_8888.get(), JNI_FALSE);
+    if (env->ExceptionCheck()) {
+        return nullptr;
+    }
+    if (readable == nullptr) {
+        throwJava(env, "java/io/IOException", "Unable to copy the hardware Bitmap for pixel access");
+    }
+    return readable;
+}
+
+bool readBitmapAsSrgbRgba(
+        JNIEnv *env,
+        jobject bitmap,
+        jint width,
+        jint height,
+        size_t pixel_count,
+        bool preserve_alpha,
+        std::vector<uint8_t> &rgba) {
+    LocalRef<jclass> bitmap_class(env, env->GetObjectClass(bitmap));
+    if (bitmap_class.get() == nullptr || env->ExceptionCheck()) {
+        return false;
+    }
+    jmethodID get_pixels = env->GetMethodID(
+            bitmap_class.get(),
+            "getPixels",
+            "([IIIIIII)V");
+    if (get_pixels == nullptr || env->ExceptionCheck()) {
+        return false;
+    }
+    LocalRef<jintArray> pixels(
+            env,
+            env->NewIntArray(static_cast<jsize>(pixel_count)));
+    if (pixels.get() == nullptr || env->ExceptionCheck()) {
+        return false;
+    }
+
+    LocalRef<jobject> readable_copy(env);
+    if (!invokeBitmapGetPixels(env, bitmap, get_pixels, pixels.get(), width, height)) {
+        LocalRef<jthrowable> original_error(env, env->ExceptionOccurred());
+        env->ExceptionClear();
+        LocalRef<jclass> illegal_state(env, env->FindClass("java/lang/IllegalStateException"));
+        if (illegal_state.get() == nullptr || env->ExceptionCheck()) {
+            return false;
+        }
+        if (original_error.get() == nullptr ||
+            !env->IsInstanceOf(original_error.get(), illegal_state.get())) {
+            if (original_error.get() != nullptr) {
+                env->Throw(original_error.get());
+            }
+            return false;
+        }
+
+        /* Bitmap.getPixels rejects Config.HARDWARE; copy it without caller preprocessing. */
+        readable_copy.reset(copyHardwareBitmapToArgb8888(env, bitmap, bitmap_class.get()));
+        if (readable_copy.get() == nullptr || env->ExceptionCheck()) {
+            return false;
+        }
+        if (!invokeBitmapGetPixels(
+                env,
+                readable_copy.get(),
+                get_pixels,
+                pixels.get(),
+                width,
+                height)) {
+            return false;
+        }
+    }
+
+    if (pixel_count > std::numeric_limits<size_t>::max() / 4U) {
+        throwJava(env, "java/lang/IllegalArgumentException", "Bitmap RGBA size overflows address space");
+        return false;
+    }
+    rgba.resize(pixel_count * 4U);
+    jint *argb = env->GetIntArrayElements(pixels.get(), nullptr);
+    if (argb == nullptr || env->ExceptionCheck()) {
+        return false;
+    }
+    /* Android guarantees non-premultiplied sRGB ARGB values from Bitmap.getPixels(). */
+    for (size_t index = 0; index < pixel_count; ++index) {
+        const uint32_t color = static_cast<uint32_t>(argb[index]);
+        rgba[index * 4U] = static_cast<uint8_t>((color >> 16U) & 0xffU);
+        rgba[index * 4U + 1U] = static_cast<uint8_t>((color >> 8U) & 0xffU);
+        rgba[index * 4U + 2U] = static_cast<uint8_t>(color & 0xffU);
+        rgba[index * 4U + 3U] = preserve_alpha
+                ? static_cast<uint8_t>((color >> 24U) & 0xffU)
+                : static_cast<uint8_t>(0xffU);
+    }
+    env->ReleaseIntArrayElements(pixels.get(), argb, JNI_ABORT);
+    return !env->ExceptionCheck();
+}
+
+bool quantizeBitmap(
         JNIEnv *env,
         jobject bitmap,
         const pngquant::Options &options,
-        jint *actual_quality,
-        jdouble *quantization_error) {
+        bool measure_quality,
+        QuantizedImage &output) {
     if (bitmap == nullptr) {
         throwJava(env, "java/lang/IllegalArgumentException", "Bitmap is null");
-        return nullptr;
+        return false;
     }
 
     AndroidBitmapInfo info{};
     if (AndroidBitmap_getInfo(env, bitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS) {
         throwJava(env, "java/lang/IllegalArgumentException", "Unable to inspect Bitmap");
-        return nullptr;
-    }
-    if (info.format != ANDROID_BITMAP_FORMAT_RGBA_8888) {
-        throwJava(env, "java/lang/IllegalArgumentException", "Bitmap must use RGBA_8888 pixels");
-        return nullptr;
+        return false;
     }
     if (info.width == 0 || info.height == 0 || info.width > INT_MAX || info.height > INT_MAX) {
         throwJava(env, "java/lang/IllegalArgumentException", "Bitmap dimensions are unsupported");
-        return nullptr;
+        return false;
     }
     if (info.width > std::numeric_limits<size_t>::max() / info.height) {
         throwJava(env, "java/lang/IllegalArgumentException", "Bitmap pixel count overflows address space");
-        return nullptr;
+        return false;
     }
     const size_t pixel_count = static_cast<size_t>(info.width) * info.height;
     if (pixel_count > static_cast<size_t>(INT_MAX)) {
         throwJava(env, "java/lang/IllegalArgumentException", "Bitmap is too large to quantize");
-        return nullptr;
-    }
-    if (info.width > std::numeric_limits<uint32_t>::max() / 4U || info.stride < info.width * 4U) {
-        throwJava(env, "java/lang/IllegalArgumentException", "Bitmap row stride is invalid");
-        return nullptr;
+        return false;
     }
 
-    BitmapLocker locker(env, bitmap);
-    if (!locker.lock()) {
-        throwJava(env, "java/io/IOException", "Unable to lock Bitmap pixels");
-        return nullptr;
+    std::vector<uint8_t> rgba;
+    if (!readBitmapAsSrgbRgba(
+            env,
+            bitmap,
+            static_cast<jint>(info.width),
+            static_cast<jint>(info.height),
+            pixel_count,
+            options.preserve_alpha,
+            rgba)) {
+        return false;
     }
 
     LiqAttr attr(liq_attr_create());
     if (!attr) {
         throwJava(env, "java/io/IOException", "Unable to initialize libimagequant");
-        return nullptr;
+        return false;
     }
     if (liq_set_speed(attr.get(), options.speed) != LIQ_OK ||
         liq_set_quality(attr.get(), options.min_quality, options.max_quality) != LIQ_OK ||
         liq_set_max_colors(attr.get(), options.max_colors) != LIQ_OK ||
         liq_set_min_posterization(attr.get(), options.posterize_bits) != LIQ_OK) {
         throwJava(env, "java/io/IOException", "Unable to configure libimagequant");
-        return nullptr;
+        return false;
     }
 
-    if (info.height > 1U &&
-        static_cast<size_t>(info.height - 1U) >
-                std::numeric_limits<size_t>::max() / static_cast<size_t>(info.stride)) {
-        throwJava(env, "java/lang/IllegalArgumentException", "Bitmap row offsets overflow address space");
-        return nullptr;
-    }
-    auto *pixel_bytes = static_cast<uint8_t *>(locker.pixels());
     std::vector<void *> rows(info.height);
+    const size_t row_bytes = static_cast<size_t>(info.width) * 4U;
     for (uint32_t row = 0; row < info.height; ++row) {
-        rows[row] = pixel_bytes + static_cast<size_t>(row) * info.stride;
+        rows[row] = rgba.data() + static_cast<size_t>(row) * row_bytes;
     }
+    /* gamma=0 selects libimagequant's documented sRGB transfer value (0.45455). */
     LiqImage image(liq_image_create_rgba_rows(
             attr.get(),
             rows.data(),
@@ -175,7 +291,7 @@ jbyteArray quantize(
             0.0));
     if (!image) {
         throwJava(env, "java/io/IOException", "Unable to create the quantization image");
-        return nullptr;
+        return false;
     }
 
     liq_result *raw_result = nullptr;
@@ -183,26 +299,29 @@ jbyteArray quantize(
     LiqResult result(raw_result);
     if (quantization_status == LIQ_QUALITY_TOO_LOW) {
         throwQualityTooLow(env);
-        return nullptr;
+        return false;
     }
     if (quantization_status != LIQ_OK || !result) {
         throwJava(env, "java/io/IOException", "Image quantization failed");
-        return nullptr;
+        return false;
     }
 
     if (liq_set_dithering_level(result.get(), options.dithering_level) != LIQ_OK) {
         throwJava(env, "java/io/IOException", "Unable to configure quantization dithering");
-        return nullptr;
+        return false;
     }
 
-    std::vector<uint8_t> indexed(pixel_count);
+    output.indexed.resize(pixel_count);
     if (liq_write_remapped_image(
-            result.get(), image.get(), indexed.data(), indexed.size()) != LIQ_OK) {
+            result.get(),
+            image.get(),
+            output.indexed.data(),
+            output.indexed.size()) != LIQ_OK) {
         throwJava(env, "java/io/IOException", "Unable to remap quantized pixels");
-        return nullptr;
+        return false;
     }
 
-    if (actual_quality != nullptr || quantization_error != nullptr) {
+    if (measure_quality) {
         int measured_quality = liq_get_quantization_quality(result.get());
         double measured_error = liq_get_quantization_error(result.get());
         if (measured_quality < 0 || measured_error < 0.0) {
@@ -212,39 +331,42 @@ jbyteArray quantize(
         if (measured_quality < 0 || measured_quality > 100 ||
             measured_error < 0.0 || !std::isfinite(measured_error)) {
             throwJava(env, "java/io/IOException", "Image quantization produced invalid quality metrics");
-            return nullptr;
+            return false;
         }
-        if (actual_quality != nullptr) {
-            *actual_quality = static_cast<jint>(measured_quality);
-        }
-        if (quantization_error != nullptr) {
-            *quantization_error = static_cast<jdouble>(measured_error);
-        }
+        output.quality = static_cast<jint>(measured_quality);
+        output.quantization_error = static_cast<jdouble>(measured_error);
     }
 
     const liq_palette *source_palette = liq_get_palette(result.get());
     if (source_palette == nullptr || source_palette->count <= 0 || source_palette->count > 256) {
         throwJava(env, "java/io/IOException", "Image quantization produced an invalid palette");
-        return nullptr;
+        return false;
     }
-    PngQuantPaletteEntry palette[256]{};
-    for (unsigned int index = 0; index < source_palette->count; ++index) {
-        palette[index] = {
+    output.width = info.width;
+    output.height = info.height;
+    output.palette_size = static_cast<uint32_t>(source_palette->count);
+    for (uint32_t index = 0; index < output.palette_size; ++index) {
+        output.palette[index] = {
                 source_palette->entries[index].r,
                 source_palette->entries[index].g,
                 source_palette->entries[index].b,
-                source_palette->entries[index].a,
+                options.preserve_alpha
+                        ? source_palette->entries[index].a
+                        : static_cast<uint8_t>(0xffU),
         };
     }
+    return true;
+}
 
+jbyteArray encodeToByteArray(JNIEnv *env, const QuantizedImage &image) {
     uint8_t *encoded_data = nullptr;
     size_t encoded_size = 0;
     if (!pngquant_encode_indexed_png(
-            indexed.data(),
-            info.width,
-            info.height,
-            palette,
-            static_cast<uint32_t>(source_palette->count),
+            image.indexed.data(),
+            image.width,
+            image.height,
+            image.palette,
+            image.palette_size,
             &encoded_data,
             &encoded_size)) {
         throwJava(env, "java/io/IOException", "Unable to encode the quantized PNG");
@@ -272,24 +394,28 @@ jbyteArray quantize(
     return output;
 }
 
-jbyteArray quantizeSafely(
-        JNIEnv *env,
-        jobject bitmap,
-        const pngquant::Options &options,
-        jint *actual_quality,
-        jdouble *quantization_error) {
-    try {
-        return quantize(env, bitmap, options, actual_quality, quantization_error);
-    } catch (const std::bad_alloc &) {
-        throwJava(env, "java/lang/OutOfMemoryError", "Image quantization ran out of native memory");
-    } catch (const std::exception &error) {
-        __android_log_print(ANDROID_LOG_ERROR, PNGQ_TAG, "Native exception: %s", error.what());
-        throwJava(env, "java/io/IOException", "Image quantization failed with a native exception");
-    } catch (...) {
-        __android_log_print(ANDROID_LOG_ERROR, PNGQ_TAG, "Unknown native exception");
-        throwJava(env, "java/io/IOException", "Image quantization failed with an unknown native exception");
+int getFileDescriptor(JNIEnv *env, jobject file_descriptor) {
+    if (file_descriptor == nullptr) {
+        throwJava(env, "java/lang/IllegalArgumentException", "FileDescriptor is null");
+        return -1;
     }
-    return nullptr;
+    LocalRef<jclass> descriptor_class(env, env->GetObjectClass(file_descriptor));
+    if (descriptor_class.get() == nullptr || env->ExceptionCheck()) {
+        return -1;
+    }
+    jfieldID descriptor_field = env->GetFieldID(descriptor_class.get(), "descriptor", "I");
+    if (descriptor_field == nullptr || env->ExceptionCheck()) {
+        return -1;
+    }
+    const jint descriptor = env->GetIntField(file_descriptor, descriptor_field);
+    if (env->ExceptionCheck()) {
+        return -1;
+    }
+    if (descriptor < 0) {
+        throwJava(env, "java/lang/IllegalArgumentException", "FileDescriptor is invalid");
+        return -1;
+    }
+    return descriptor;
 }
 
 bool normalizeOptionsOrThrow(
@@ -300,7 +426,8 @@ bool normalizeOptionsOrThrow(
         jint max_quality,
         jfloat dithering_level,
         jint posterize_bits,
-        pngquant::Options &options) {
+        pngquant::Options &options,
+        jboolean preserve_alpha = JNI_TRUE) {
     const pngquant::OptionsError error = pngquant::normalizeOptions(
             max_colors,
             speed,
@@ -308,7 +435,8 @@ bool normalizeOptionsOrThrow(
             max_quality,
             dithering_level,
             posterize_bits,
-            options);
+            options,
+            preserve_alpha == JNI_TRUE);
     if (error == pngquant::OptionsError::kNone) {
         return true;
     }
@@ -321,24 +449,133 @@ jobject createJavaQuantizationResult(
         jbyteArray bytes,
         jint quality,
         jdouble quantization_error) {
-    jclass result_class = env->FindClass(
-            "org/autojs/autojs/runtime/api/PngQuantBridge$Result");
-    if (result_class == nullptr || env->ExceptionCheck()) {
+    LocalRef<jclass> result_class(
+            env,
+            env->FindClass("org/autojs/autojs/runtime/api/PngQuantBridge$Result"));
+    if (result_class.get() == nullptr || env->ExceptionCheck()) {
         return nullptr;
     }
-    jmethodID constructor = env->GetMethodID(result_class, "<init>", "([BID)V");
+    jmethodID constructor = env->GetMethodID(result_class.get(), "<init>", "([BID)V");
     if (constructor == nullptr || env->ExceptionCheck()) {
-        env->DeleteLocalRef(result_class);
         return nullptr;
     }
-    jobject result = env->NewObject(
-            result_class,
+    return env->NewObject(
+            result_class.get(),
             constructor,
             bytes,
             quality,
             quantization_error);
-    env->DeleteLocalRef(result_class);
-    return result;
+}
+
+jobject createJavaOutputResult(
+        JNIEnv *env,
+        jlong size,
+        jint quality,
+        jdouble quantization_error) {
+    LocalRef<jclass> result_class(
+            env,
+            env->FindClass("org/autojs/autojs/runtime/api/PngQuantBridge$OutputResult"));
+    if (result_class.get() == nullptr || env->ExceptionCheck()) {
+        return nullptr;
+    }
+    jmethodID constructor = env->GetMethodID(result_class.get(), "<init>", "(JID)V");
+    if (constructor == nullptr || env->ExceptionCheck()) {
+        return nullptr;
+    }
+    return env->NewObject(
+            result_class.get(),
+            constructor,
+            size,
+            quality,
+            quantization_error);
+}
+
+template<typename Return, typename Function>
+Return invokeSafely(JNIEnv *env, Return failure, Function &&function) {
+    try {
+        return std::forward<Function>(function)();
+    } catch (const std::bad_alloc &) {
+        throwJava(env, "java/lang/OutOfMemoryError", "Image quantization ran out of native memory");
+    } catch (const std::exception &error) {
+        __android_log_print(ANDROID_LOG_ERROR, PNGQ_TAG, "Native exception: %s", error.what());
+        throwJava(env, "java/io/IOException", "Image quantization failed with a native exception");
+    } catch (...) {
+        __android_log_print(ANDROID_LOG_ERROR, PNGQ_TAG, "Unknown native exception");
+        throwJava(env, "java/io/IOException", "Image quantization failed with an unknown native exception");
+    }
+    return failure;
+}
+
+jbyteArray quantizeToBytesSafely(
+        JNIEnv *env,
+        jobject bitmap,
+        const pngquant::Options &options) {
+    return invokeSafely<jbyteArray>(env, nullptr, [&]() -> jbyteArray {
+        QuantizedImage image;
+        if (!quantizeBitmap(env, bitmap, options, false, image)) {
+            return nullptr;
+        }
+        return encodeToByteArray(env, image);
+    });
+}
+
+jobject quantizeToResultSafely(
+        JNIEnv *env,
+        jobject bitmap,
+        const pngquant::Options &options) {
+    return invokeSafely<jobject>(env, nullptr, [&]() -> jobject {
+        QuantizedImage image;
+        if (!quantizeBitmap(env, bitmap, options, true, image)) {
+            return nullptr;
+        }
+        LocalRef<jbyteArray> bytes(env, encodeToByteArray(env, image));
+        if (bytes.get() == nullptr || env->ExceptionCheck()) {
+            return nullptr;
+        }
+        return createJavaQuantizationResult(
+                env,
+                bytes.get(),
+                image.quality,
+                image.quantization_error);
+    });
+}
+
+jobject quantizeToFileDescriptorSafely(
+        JNIEnv *env,
+        jobject bitmap,
+        jobject file_descriptor,
+        const pngquant::Options &options) {
+    return invokeSafely<jobject>(env, nullptr, [&]() -> jobject {
+        const int descriptor = getFileDescriptor(env, file_descriptor);
+        if (descriptor < 0 || env->ExceptionCheck()) {
+            return nullptr;
+        }
+        QuantizedImage image;
+        if (!quantizeBitmap(env, bitmap, options, true, image)) {
+            return nullptr;
+        }
+        uint64_t output_size = 0;
+        if (!pngquant_encode_indexed_png_to_fd(
+                image.indexed.data(),
+                image.width,
+                image.height,
+                image.palette,
+                image.palette_size,
+                descriptor,
+                &output_size)) {
+            throwJava(env, "java/io/IOException", "Unable to encode the quantized PNG to FileDescriptor");
+            return nullptr;
+        }
+        if (output_size > static_cast<uint64_t>(LLONG_MAX)) {
+            throwJava(env, "java/io/IOException", "Quantized PNG output size is unsupported");
+            return nullptr;
+        }
+        return createJavaOutputResult(
+                env,
+                static_cast<jlong>(output_size),
+                image.quality,
+                image.quantization_error);
+    });
 }
 
 }  // namespace
@@ -349,7 +586,7 @@ Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantize(
         jclass,
         jobject bitmap,
         jint quality) {
-    return quantizeSafely(env, bitmap, pngquant::legacyOptions(quality), nullptr, nullptr);
+    return quantizeToBytesSafely(env, bitmap, pngquant::legacyOptions(quality));
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL
@@ -375,7 +612,7 @@ Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithOptions(
             options)) {
         return nullptr;
     }
-    return quantizeSafely(env, bitmap, options, nullptr, nullptr);
+    return quantizeToBytesSafely(env, bitmap, options);
 }
 
 extern "C" JNIEXPORT jobject JNICALL
@@ -401,21 +638,64 @@ Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithResult(
             options)) {
         return nullptr;
     }
+    return quantizeToResultSafely(env, bitmap, options);
+}
 
-    jint quality = -1;
-    jdouble quantization_error = -1.0;
-    jbyteArray bytes = quantizeSafely(
+extern "C" JNIEXPORT jobject JNICALL
+Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithColorOptions(
+        JNIEnv *env,
+        jclass,
+        jobject bitmap,
+        jint max_colors,
+        jint speed,
+        jint min_quality,
+        jint max_quality,
+        jfloat dithering_level,
+        jint posterize_bits,
+        jboolean preserve_alpha) {
+    pngquant::Options options{};
+    if (!normalizeOptionsOrThrow(
             env,
-            bitmap,
+            max_colors,
+            speed,
+            min_quality,
+            max_quality,
+            dithering_level,
+            posterize_bits,
             options,
-            &quality,
-            &quantization_error);
-    if (bytes == nullptr || env->ExceptionCheck()) {
+            preserve_alpha)) {
         return nullptr;
     }
-    jobject result = createJavaQuantizationResult(env, bytes, quality, quantization_error);
-    env->DeleteLocalRef(bytes);
-    return result;
+    return quantizeToResultSafely(env, bitmap, options);
+}
+
+extern "C" JNIEXPORT jobject JNICALL
+Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeToFileDescriptor(
+        JNIEnv *env,
+        jclass,
+        jobject bitmap,
+        jobject file_descriptor,
+        jint max_colors,
+        jint speed,
+        jint min_quality,
+        jint max_quality,
+        jfloat dithering_level,
+        jint posterize_bits,
+        jboolean preserve_alpha) {
+    pngquant::Options options{};
+    if (!normalizeOptionsOrThrow(
+            env,
+            max_colors,
+            speed,
+            min_quality,
+            max_quality,
+            dithering_level,
+            posterize_bits,
+            options,
+            preserve_alpha)) {
+        return nullptr;
+    }
+    return quantizeToFileDescriptorSafely(env, bitmap, file_descriptor, options);
 }
 
 extern "C" JNIEXPORT jstring JNICALL

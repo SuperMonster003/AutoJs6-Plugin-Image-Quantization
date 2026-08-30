@@ -6,8 +6,9 @@
   "changelog_label_dependency": "依存関係",
   "$data": {
     "v1.0.0": {
-      "released_date": "2026/07/23",
+      "released_date": "2026/08/31",
       "feature": [
+        "色を正しく扱う `OPTIONS_API_VERSION=3` の入出力を追加: 一般的な Bitmap, ハードウェア Bitmap, 広色域 Bitmap を sRGB に正規化し, `preserveAlpha` が tRNS または不透明出力を制御し, 新しい FileDescriptor エントリが完全なエンコード済みバイト配列を構築せず PNG をストリーム書き込みします",
         "AutoJs6 向けの独立した libimagequant 2.17.0 と libpng 1.6.49 ネイティブランタイムプラグインを契約バージョン 1 の検出機能とともに公開",
         "arm64-v8a, armeabi-v7a, x86, x86_64 用の単一 ABI APK と, ABI ごとに c++_static でビルドした自己完結 libpngquant_bridge.so を 1 つずつ含む universal APK を追加",
         "ローカライズしたメタデータと完全な GPLv3, 上流ライセンス, 対応ソース提供, 再現可能ビルド資料を同梱"

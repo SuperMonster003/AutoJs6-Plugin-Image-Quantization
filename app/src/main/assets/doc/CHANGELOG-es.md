@@ -6,8 +6,9 @@
 
 # v1.0.0
 
-###### 2026/07/23
+###### 2026/08/31
 
+* `Función` Anade entrada y salida con color correcto mediante `OPTIONS_API_VERSION=3`: los Bitmaps comunes, de hardware y de gama amplia se normalizan a sRGB; `preserveAlpha` controla tRNS o la salida opaca; y la nueva entrada FileDescriptor transmite PNG sin construir una matriz completa de bytes codificados
 * `Función` Publicó el plugin independiente de runtime nativo libimagequant 2.17.0 y libpng 1.6.49 para AutoJs6 con descubrimiento por contrato versión 1
 * `Función` Añadió APK de una sola ABI para arm64-v8a, armeabi-v7a, x86 y x86_64, además de un APK universal con cuatro binarios libpngquant_bridge.so autocontenidos compilados con c++_static, uno para cada ABI
 * `Función` Incluyó metadatos localizados y los materiales completos de GPLv3, licencias originales, oferta de código fuente y compilación reproducible

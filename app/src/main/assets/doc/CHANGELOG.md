@@ -6,8 +6,9 @@
 
 # v1.0.0
 
-###### 2026/07/23
+###### 2026/08/31
 
+* `新增` 加入色彩正确的 `OPTIONS_API_VERSION=3` 输入输出: 常见, 硬件与广色域 Bitmap 统一归一化为 sRGB; `preserveAlpha` 控制 tRNS 或不透明输出; 新增 FileDescriptor 入口流式写入 PNG, 无需构造完整编码字节数组
 * `新增` 发布适用于 AutoJs6 的独立 libimagequant 2.17.0 和 libpng 1.6.49 原生运行时插件, 支持契约版本 1 发现机制
 * `新增` 提供 arm64-v8a, armeabi-v7a, x86, x86_64 和 universal APK. 每个单 ABI APK 包含一个对应 ABI 的 libpngquant_bridge.so, universal APK 包含四个 ABI 载荷且每个 ABI 各有一个使用 c++_static 构建的自包含 libpngquant_bridge.so
 * `新增` 打包本地化元数据及完整 GPLv3, 上游许可证, 对应源码提供说明和可复现构建材料

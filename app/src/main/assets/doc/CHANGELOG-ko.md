@@ -6,8 +6,9 @@
 
 # v1.0.0
 
-###### 2026/07/23
+###### 2026/08/31
 
+* `기능` 색상을 정확히 처리하는 `OPTIONS_API_VERSION=3` 입출력을 추가했습니다: 일반, 하드웨어 및 광색역 Bitmap을 sRGB로 정규화하고, `preserveAlpha`가 tRNS 또는 불투명 출력을 제어하며, 새로운 FileDescriptor 진입점이 전체 인코딩 바이트 배열을 만들지 않고 PNG를 스트리밍합니다
 * `기능` 계약 버전 1 검색을 지원하는 AutoJs6용 독립 libimagequant 2.17.0 및 libpng 1.6.49 네이티브 런타임 플러그인 출시
 * `기능` arm64-v8a, armeabi-v7a, x86 및 x86_64용 단일 ABI APK와 ABI마다 c++_static으로 빌드한 자체 포함 libpngquant_bridge.so 하나씩을 포함하는 universal APK 추가
 * `기능` 현지화된 메타데이터와 완전한 GPLv3, 업스트림 라이선스, 대응 소스 제공 및 재현 가능한 빌드 자료 포함

@@ -18,6 +18,7 @@ constexpr int kLegacyMaxColors = kMaxColors;
 constexpr int kLegacySpeed = 8;
 constexpr float kLegacyDitheringLevel = 0.0F;
 constexpr int kLegacyPosterizeBits = 0;
+constexpr bool kLegacyPreserveAlpha = true;
 
 struct Options {
     int max_colors;
@@ -26,6 +27,7 @@ struct Options {
     int max_quality;
     float dithering_level;
     int posterize_bits;
+    bool preserve_alpha;
 };
 
 enum class OptionsError {
@@ -47,6 +49,7 @@ constexpr Options legacyOptions(int quality) {
             normalized_quality,
             kLegacyDitheringLevel,
             kLegacyPosterizeBits,
+            kLegacyPreserveAlpha,
     };
 }
 
@@ -57,7 +60,8 @@ inline OptionsError normalizeOptions(
         int max_quality,
         float dithering_level,
         int posterize_bits,
-        Options &normalized) {
+        Options &normalized,
+        bool preserve_alpha = true) {
     if (min_quality > max_quality) {
         return OptionsError::kQualityRange;
     }
@@ -74,6 +78,7 @@ inline OptionsError normalizeOptions(
                     ? 0.0F
                     : dithering_level > 1.0F ? 1.0F : dithering_level,
             clamp(posterize_bits, kMinPosterizeBits, kMaxPosterizeBits),
+            preserve_alpha,
     };
     return OptionsError::kNone;
 }
@@ -106,6 +111,7 @@ static_assert(legacyOptions(80).min_quality == 80, "legacy minimum quality chang
 static_assert(legacyOptions(80).max_quality == 80, "legacy maximum quality changed");
 static_assert(legacyOptions(80).dithering_level == 0.0F, "legacy dithering changed");
 static_assert(legacyOptions(80).posterize_bits == 0, "legacy posterization changed");
+static_assert(legacyOptions(80).preserve_alpha, "legacy alpha handling changed");
 
 }  // namespace pngquant
 

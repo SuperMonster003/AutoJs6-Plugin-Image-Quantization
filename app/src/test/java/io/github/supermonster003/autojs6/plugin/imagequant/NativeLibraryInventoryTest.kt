@@ -50,7 +50,7 @@ class NativeLibraryInventoryTest {
             ImageQuantPluginContract.EXPECTED_NATIVE_NDK_VERSION,
             BuildConfig.IMAGE_QUANT_NATIVE_NDK_VERSION,
         )
-        assertEquals(2, ImageQuantRuntimeCapabilities.OPTIONS_API_VERSION)
+        assertEquals(3, ImageQuantRuntimeCapabilities.OPTIONS_API_VERSION)
         assertEquals(
             ImageQuantRuntimeCapabilities.OPTIONS_API_VERSION,
             BuildConfig.IMAGE_QUANT_OPTIONS_API_VERSION,

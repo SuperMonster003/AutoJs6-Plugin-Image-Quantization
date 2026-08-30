@@ -50,11 +50,13 @@ M1 的显式 `quality` 同时充当质量下限与上限. M2 保留该严格快�
 
 ## M3: 输入输出与色彩正确性
 
-- [ ] (插件) 兼容 `ARGB_8888` 等非 `RGBA_8888` 的常见 Bitmap 配置 (必要时在原生侧做通道转换), 而不是直接拒绝.
-- [ ] (插件/API) 提供直接写入调用方给定输出流或文件描述符的入口, 避免大图必须先在内存中完整持有 `byte[]`.
-- [ ] (插件) 明确 gamma / sRGB 处理策略 (当前 `liq_image_create_rgba_rows` 使用 gamma 0.0 即 sRGB 默认), 并在文档中说明输入假设.
-- [ ] (插件/API) 可选保留或丢弃 alpha 通道, 并在输出 PNG 中正确写入 tRNS.
-- [ ] (测试) 针对含透明度, 不同色域与不同 Bitmap 配置的样本, 校验输出可被标准解码器还原且视觉一致.
+- [x] (插件) 通过 Android `Bitmap.getPixels` 将 `ARGB_8888`, `RGB_565`, `ALPHA_8`, `RGBA_F16` 与带色域的 Bitmap 统一转换为非预乘 sRGB RGBA; `Config.HARDWARE` 会自动复制为可读的 `ARGB_8888`, 调用方无需预处理.
+- [x] (插件/API) 新增调用方持有的 `FileDescriptor` 直写入口与脚本 `images.quantizeToFile(image, path, options?)`; libpng 写回调直接推进描述符当前偏移且不关闭描述符, 不再构造完整 PNG `byte[]`.
+- [x] (插件) 输入采用 Android 平台的 sRGB `getPixels` 语义并向 libimagequant 传入 gamma 0.0 (其 sRGB 默认值 0.45455); 输出 PNG 显式写入 `sRGB` 感知渲染意图块, 文档同步说明该归一化策略.
+- [x] (插件/API) `PngQuantizationOptions.preserveAlpha` 默认保留旧行为; 设为 `false` 时原生输入与调色板强制不透明且不写 `tRNS`, 保留时按量化调色板 alpha 正确写入 `tRNS`.
+- [x] (测试) 透明/半透明、RGB_565、ALPHA_8、RGBA_F16 Display P3、硬件 Bitmap、sRGB/tRNS 块、alpha 丢弃及文件描述符所有权均已有仪器测试; 插件 10 项测试与宿主跨 APK v3 闭环已在 G8441 (Android 9 / API 28, arm64-v8a) 上通过.
+
+插件通过 `OPTIONS_API_VERSION=3` 协商 M3 色彩、alpha 与文件输出能力; version 1/2 入口与结果类型保持不变, `nativeAbi=1` 和最低宿主版本 5239 也不变. 只有识别 version 3 的宿主才调用新增 JNI 扩展, 因而旧宿主仍可继续使用 M0-M2 能力.
 
 验收条件: 常见 Bitmap 配置无需调用方预处理即可量化; 带透明度的图像输出正确, 且提供不经完整内存缓冲的输出通道.
 

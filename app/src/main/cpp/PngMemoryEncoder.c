@@ -1,11 +1,13 @@
 #include "PngMemoryEncoder.h"
 
 #include <android/log.h>
+#include <errno.h>
 #include <limits.h>
 #include <png.h>
 #include <setjmp.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #define PNGQ_TAG "PNGQ"
 #define PNGQ_MAX_OUTPUT_BYTES ((size_t) INT32_MAX)
@@ -15,6 +17,11 @@ typedef struct MemoryWriter {
     size_t size;
     size_t capacity;
 } MemoryWriter;
+
+typedef struct FileDescriptorWriter {
+    int fd;
+    uint64_t size;
+} FileDescriptorWriter;
 
 static void pngquant_error(png_structp png_ptr, png_const_charp message) {
     __android_log_print(ANDROID_LOG_ERROR, PNGQ_TAG, "libpng error: %s", message);
@@ -60,55 +67,67 @@ static void pngquant_flush(png_structp png_ptr) {
     (void) png_ptr;
 }
 
-int pngquant_encode_indexed_png(
+static void pngquant_write_to_fd(png_structp png_ptr, png_bytep data, png_size_t length) {
+    FileDescriptorWriter *writer = (FileDescriptorWriter *) png_get_io_ptr(png_ptr);
+    if (writer == NULL || writer->fd < 0 || length > UINT64_MAX - writer->size) {
+        png_error(png_ptr, "PNG file descriptor output is invalid or too large");
+        return;
+    }
+
+    size_t offset = 0;
+    while (offset < length) {
+        const ssize_t written = write(writer->fd, data + offset, length - offset);
+        if (written < 0 && errno == EINTR) {
+            continue;
+        }
+        if (written <= 0) {
+            png_error(png_ptr, "Unable to write PNG data to the file descriptor");
+            return;
+        }
+        offset += (size_t) written;
+        writer->size += (uint64_t) written;
+    }
+}
+
+static void pngquant_flush_fd(png_structp png_ptr) {
+    (void) png_ptr;
+}
+
+static int pngquant_encode_indexed_png_with_writer(
         const uint8_t *indexed_pixels,
         uint32_t width,
         uint32_t height,
         const PngQuantPaletteEntry *palette,
         uint32_t palette_size,
-        uint8_t **output_data,
-        size_t *output_size) {
+        void *writer,
+        png_rw_ptr write_callback,
+        png_flush_ptr flush_callback) {
     if (indexed_pixels == NULL || width == 0 || height == 0 || palette == NULL ||
-        palette_size == 0 || palette_size > 256 || output_data == NULL || output_size == NULL) {
+        palette_size == 0 || palette_size > 256 || writer == NULL || write_callback == NULL) {
         return 0;
     }
 
-    *output_data = NULL;
-    *output_size = 0;
-    /*
-     * libpng reports failures with longjmp. State modified after setjmp must not
-     * live in an automatic object whose value is read after that jump, so keep
-     * the writer itself on the heap and only retain an unchanged pointer here.
-     */
-    MemoryWriter *writer = (MemoryWriter *) calloc(1, sizeof(*writer));
-    if (writer == NULL) {
-        return 0;
-    }
     png_structp png_ptr = png_create_write_struct(
             PNG_LIBPNG_VER_STRING,
             NULL,
             pngquant_error,
             pngquant_warning);
     if (png_ptr == NULL) {
-        free(writer);
         return 0;
     }
     png_infop info_ptr = png_create_info_struct(png_ptr);
     if (info_ptr == NULL) {
         png_destroy_write_struct(&png_ptr, NULL);
-        free(writer);
         return 0;
     }
 
     /* This setjmp frame lives in a C translation unit and never crosses C++ objects. */
     if (setjmp(png_jmpbuf(png_ptr)) != 0) {
         png_destroy_write_struct(&png_ptr, &info_ptr);
-        free(writer->data);
-        free(writer);
         return 0;
     }
 
-    png_set_write_fn(png_ptr, writer, pngquant_write, pngquant_flush);
+    png_set_write_fn(png_ptr, writer, write_callback, flush_callback);
     png_set_IHDR(
             png_ptr,
             info_ptr,
@@ -119,6 +138,8 @@ int pngquant_encode_indexed_png(
             PNG_INTERLACE_NONE,
             PNG_COMPRESSION_TYPE_DEFAULT,
             PNG_FILTER_TYPE_DEFAULT);
+    /* Bitmap.getPixels() supplies non-premultiplied sRGB values; declare that contract in PNG. */
+    png_set_sRGB(png_ptr, info_ptr, PNG_sRGB_INTENT_PERCEPTUAL);
     png_set_compression_level(png_ptr, 3);
     png_set_filter(png_ptr, PNG_FILTER_TYPE_BASE, PNG_FILTER_NONE);
 
@@ -145,6 +166,46 @@ int pngquant_encode_indexed_png(
     }
     png_write_end(png_ptr, info_ptr);
     png_destroy_write_struct(&png_ptr, &info_ptr);
+    return 1;
+}
+
+int pngquant_encode_indexed_png(
+        const uint8_t *indexed_pixels,
+        uint32_t width,
+        uint32_t height,
+        const PngQuantPaletteEntry *palette,
+        uint32_t palette_size,
+        uint8_t **output_data,
+        size_t *output_size) {
+    if (indexed_pixels == NULL || width == 0 || height == 0 || palette == NULL ||
+        palette_size == 0 || palette_size > 256 || output_data == NULL || output_size == NULL) {
+        return 0;
+    }
+
+    *output_data = NULL;
+    *output_size = 0;
+    /*
+     * libpng reports failures with longjmp. State modified after setjmp must not
+     * live in an automatic object whose value is read after that jump, so keep
+     * the writer itself on the heap and only retain an unchanged pointer here.
+     */
+    MemoryWriter *writer = (MemoryWriter *) calloc(1, sizeof(*writer));
+    if (writer == NULL) {
+        return 0;
+    }
+    if (!pngquant_encode_indexed_png_with_writer(
+            indexed_pixels,
+            width,
+            height,
+            palette,
+            palette_size,
+            writer,
+            pngquant_write,
+            pngquant_flush)) {
+        free(writer->data);
+        free(writer);
+        return 0;
+    }
 
     if (writer->size == 0) {
         free(writer->data);
@@ -152,6 +213,45 @@ int pngquant_encode_indexed_png(
         return 0;
     }
     *output_data = writer->data;
+    *output_size = writer->size;
+    free(writer);
+    return 1;
+}
+
+int pngquant_encode_indexed_png_to_fd(
+        const uint8_t *indexed_pixels,
+        uint32_t width,
+        uint32_t height,
+        const PngQuantPaletteEntry *palette,
+        uint32_t palette_size,
+        int output_fd,
+        uint64_t *output_size) {
+    if (output_fd < 0 || output_size == NULL) {
+        return 0;
+    }
+    *output_size = 0;
+
+    FileDescriptorWriter *writer = (FileDescriptorWriter *) calloc(1, sizeof(*writer));
+    if (writer == NULL) {
+        return 0;
+    }
+    writer->fd = output_fd;
+    if (!pngquant_encode_indexed_png_with_writer(
+            indexed_pixels,
+            width,
+            height,
+            palette,
+            palette_size,
+            writer,
+            pngquant_write_to_fd,
+            pngquant_flush_fd)) {
+        free(writer);
+        return 0;
+    }
+    if (writer->size == 0) {
+        free(writer);
+        return 0;
+    }
     *output_size = writer->size;
     free(writer);
     return 1;
