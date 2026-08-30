@@ -24,10 +24,11 @@ val imageQuantNativeNdkVersion = "26.1.10909125"
 val imageQuantNativeNdkReleasePattern = Regex("r26b")
 val imageQuantNativeStl = "c++_static"
 val imageQuantNativeAbiVersion = 1
+val imageQuantOptionsApiVersion = 1
 val imageQuantNativeApiLevel = 24
 val requiredHostVersionCode = 5239L
 val supportedAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-val imageQuantApiAarSha256 = "beb7863e2b9e895a62555923d7c977b86438d5f63a1e543576d77c921f08bccd"
+val imageQuantApiAarSha256 = "9fa9e2fd758c8f2e94a49342620542c677ef3491bd4d7587c694c832bb4ee56a"
 val imageQuantLicenseAssets = file("$projectDir/src/main/assets/licenses/imagequant")
 val requiredImageQuantLicenseAssetNames = setOf(
     "BUILD-SOURCE.md",
@@ -54,6 +55,7 @@ val expectedNeededLibraries = setOf(
 val requiredJniSymbols = setOf(
     "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeProbe",
     "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantize",
+    "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithOptions",
 )
 
 fun ByteArray.sha256Hex(): String = MessageDigest.getInstance("SHA-256")
@@ -259,6 +261,7 @@ fun verifyImageQuantSourceAndLicenses() {
         "src/main/cpp/PngMemoryEncoder.c",
         "src/main/cpp/PngMemoryEncoder.h",
         "src/main/cpp/PngQuantBridge.cpp",
+        "src/main/cpp/PngQuantOptions.h",
         "src/main/cpp/external/libimagequant/libimagequant.c",
         "src/main/cpp/external/libpng/png.c",
     )
@@ -267,7 +270,13 @@ fun verifyImageQuantSourceAndLicenses() {
         throw GradleException("Image Quantization corresponding source is incomplete: $missingSources")
     }
     val bridge = file("src/main/cpp/PngQuantBridge.cpp").readText()
-    if ("liq_image_create_rgba_rows" !in bridge || "nativeProbe" !in bridge || "nativeQuantize" !in bridge) {
+    if ("liq_image_create_rgba_rows" !in bridge ||
+        "liq_set_dithering_level" !in bridge ||
+        "liq_set_min_posterization" !in bridge ||
+        "nativeProbe" !in bridge ||
+        "nativeQuantize" !in bridge ||
+        "nativeQuantizeWithOptions" !in bridge
+    ) {
         throw GradleException("Image Quantization JNI source does not implement the contract safely")
     }
 }
@@ -354,6 +363,7 @@ fun verifyManifestMetadata(apk: File, sdkDirectory: File) {
         "org.autojs.plugin.imagequant.NATIVE_STL" to imageQuantNativeStl,
         "org.autojs.plugin.imagequant.NATIVE_ABI_VERSION" to imageQuantNativeAbiVersion.toString(),
         "org.autojs.plugin.imagequant.NATIVE_ABIS" to supportedAbis.joinToString(","),
+        "org.autojs.plugin.imagequant.OPTIONS_API_VERSION" to imageQuantOptionsApiVersion.toString(),
         "requiresHostVersion" to requiredHostVersionCode.toString(),
     )
     for ((scope, metadata) in mapOf(
@@ -470,6 +480,9 @@ android {
 
         buildConfigField("String", "VERSION_DATE", "\"${utils.getDateString("MMM d, yyyy", "GMT+08:00")}\"")
         buildConfigField("String", "IMAGE_QUANT_NATIVE_NDK_VERSION", "\"$imageQuantNativeNdkVersion\"")
+        buildConfigField("int", "IMAGE_QUANT_OPTIONS_API_VERSION", imageQuantOptionsApiVersion.toString())
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         manifestPlaceholders["imageQuantContractVersion"] = imageQuantContractVersion
         manifestPlaceholders["libimagequantVersion"] = libimagequantVersion
@@ -479,6 +492,7 @@ android {
         manifestPlaceholders["imageQuantNativeStl"] = imageQuantNativeStl
         manifestPlaceholders["imageQuantNativeAbiVersion"] = imageQuantNativeAbiVersion
         manifestPlaceholders["imageQuantNativeAbis"] = supportedAbis.joinToString(",")
+        manifestPlaceholders["imageQuantOptionsApiVersion"] = imageQuantOptionsApiVersion
         manifestPlaceholders["imageQuantRequiredHostVersion"] = requiredHostVersionCode
 
         ndk { abiFilters += supportedAbis }
@@ -570,6 +584,8 @@ dependencies {
     implementation(files("$rootDir/libs/common-plugin-api.aar"))
     implementation(files("$rootDir/libs/imagequant-api.aar"))
     testImplementation(libs.junit)
+    androidTestImplementation(libs.test.ext.junit)
+    androidTestImplementation(libs.test.runner)
 }
 
 tasks {
@@ -580,7 +596,7 @@ tasks {
             group = "verification"
             description = "Verifies Image Quantization native payloads in all $name APKs"
             dependsOn("assemble$title")
-            if (title == "Debug") dependsOn("testDebugUnitTest")
+            if (title == "Debug") dependsOn("testDebugUnitTest", "assembleDebugAndroidTest")
             inputs.files(
                 file("$rootDir/libs/common-plugin-api.aar"),
                 file("$rootDir/libs/imagequant-api.aar"),

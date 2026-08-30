@@ -19,6 +19,7 @@
         <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_STL" android:value="${imageQuantNativeStl}" />
         <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_ABI_VERSION" android:value="${imageQuantNativeAbiVersion}" />
         <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_ABIS" android:value="${imageQuantNativeAbis}" />
+        <meta-data android:name="org.autojs.plugin.imagequant.OPTIONS_API_VERSION" android:value="${imageQuantOptionsApiVersion}" />
         <meta-data android:name="requiresHostVersion" android:value="${imageQuantRequiredHostVersion}" />
 
         <activity
@@ -47,6 +48,7 @@
             <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_STL" android:value="${imageQuantNativeStl}" />
             <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_ABI_VERSION" android:value="${imageQuantNativeAbiVersion}" />
             <meta-data android:name="org.autojs.plugin.imagequant.NATIVE_ABIS" android:value="${imageQuantNativeAbis}" />
+            <meta-data android:name="org.autojs.plugin.imagequant.OPTIONS_API_VERSION" android:value="${imageQuantOptionsApiVersion}" />
             <meta-data android:name="requiresHostVersion" android:value="${imageQuantRequiredHostVersion}" />
             <intent-filter>
                 <action android:name="org.autojs.plugin.INFO" />

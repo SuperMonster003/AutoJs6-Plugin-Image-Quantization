@@ -61,6 +61,10 @@ internal fun Context.imageQuantPluginInfo(): PluginInfo {
                 ImageQuantPluginContract.META_DATA_NATIVE_ABIS,
                 ImageQuantPluginContract.EXPECTED_NATIVE_ABIS,
             )
+            putInt(
+                ImageQuantRuntimeCapabilities.META_DATA_OPTIONS_API_VERSION,
+                ImageQuantRuntimeCapabilities.OPTIONS_API_VERSION,
+            )
         }
     }
 }

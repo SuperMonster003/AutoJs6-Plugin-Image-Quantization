@@ -1,0 +1,84 @@
+# AutoJs6 Image Quantization Roadmap
+
+本文档是插件从 "可用的 PNG 量化原生运行时" 走向 "可精细控制, 可验证, 易集成" 的执行清单. 每一项只有在代码, 测试和可验证的验收条件同时完成后才可勾选.
+
+## 状态与边界
+
+- `[x]`: 已在当前仓库实现并验证.
+- `[ ]`: 尚未完成; 括号中的 `插件` / `宿主` / `API` 表示主要落点.
+- 原生桥接层 (`app/src/main/cpp/`) 与 `.so` 载荷位于本仓库; 面向脚本的 JS API 由配套的 AutoJs6 宿主提供 (JNI 绑定到宿主类 `org.autojs.autojs.runtime.api.PngQuantBridge`). 跨仓库任务只有在两侧代码与联合验证同时完成后才可勾选.
+- 必选契约或不向后兼容的原生 ABI 变化必须同步更新 `runtimeProbe` 与 `PNGQ_RUNTIME_ABI_VERSION`, 并在 `requiredHostVersionCode` 上体现最低宿主版本. 可选且向后兼容的 JNI 扩展通过独立能力版本协商, 不替换旧宿主仍需的基础 ABI.
+
+## M0: 基线 (v1.0.0 已交付)
+
+- [x] (插件) 原生量化入口 `nativeQuantize(Bitmap, quality) -> byte[]`: 接受 RGBA_8888 Bitmap, 通过 libimagequant 2.17.0 量化, 并用 libpng 1.6.49 编码为索引 (调色板) PNG 字节数组.
+- [x] (插件) 原生探测入口 `nativeProbe() -> String`: 返回 `libimagequant`, `libpng`, `nativeAbi`, `stl` 组成的运行时指纹, 并以 `static_assert` 锁定 libpng 版本与 ABI 版本.
+- [x] (插件) JNI 加固: 空指针, 像素格式, 尺寸与像素数溢出, 行 stride, 行偏移溢出, 调色板数量与输出大小均有边界检查; libpng 错误经 `PngMemoryEncoder` 限制在纯 C 的 longjmp 边界内, 底层错误统一转换为 Java 异常, 并单独处理 `bad_alloc`.
+- [x] (发布) 提供 arm64-v8a, armeabi-v7a, x86, x86_64 单架构 APK 与包含四种 ABI 的 universal APK, 每个 ABI 各有一个以 `c++_static` 构建的自包含 `libpngquant_bridge.so`.
+- [x] (发布) JVM 与 APK 门禁校验契约元数据, ABI 库存, ELF 架构, NDK 来源, JNI 导出, 静态依赖与许可证资产; Release APK 文件名含版本, ABI 变体与 CRC32 摘要.
+- [x] (发布) 打包完整 GPLv3, 上游许可证, 对应源码提供说明与可复现构建材料.
+
+验收条件: 宿主可发现并加载插件, 脚本可对 RGBA_8888 Bitmap 完成一次 PNG 量化并拿到有效索引 PNG 字节数组; 任一异常输入都以类型化 Java 异常返回而不使宿主进程崩溃.
+
+## M1: 可控的量化参数 API
+
+当前实现把 `speed` 固定为 8, `max_colors` 固定为 256, 且把 `quality` 同时用作最小值与最大值. 本里程碑把这些 libimagequant 能力开放给脚本.
+
+- [x] (插件) 新增兼容扩展入口 `nativeQuantizeWithOptions`, 暴露 `maxColors` (2-256) 参数, 替代参数化路径中硬编码的 256, 并在原生边界钳制越界值.
+- [x] (插件) 暴露 `speed` (1-10) 参数, 替代参数化路径中硬编码的 8, 在速度与质量之间可权衡. 注: 随仓库固定的 libimagequant 2.17.0 实际上限是 10, 不是 11.
+- [x] (插件) 将参数化入口的 `quality` 拆分为独立的 `minQuality` 与 `maxQuality` (0-100), 对应 `liq_set_quality(attr, min, max)`; 保留 `nativeQuantize(Bitmap, quality)` 作为向后兼容入口, 其默认颜色数, 速度, 质量, 抖动与 posterize 设置保持 v1.0.0 语义.
+- [x] (插件) 暴露抖动强度 `ditheringLevel` (0.0-1.0) 与 `posterizeBits` (0-4, 其中 0 表示关闭), 分别对应 `liq_set_dithering_level` 与 `liq_set_min_posterization`.
+- [x] (API/宿主) 宿主已为 `images.save`, `images.saveImage`, `images.compress` 与 `images.compressToBytes` 提供带默认值的 `PngQuantizationOptions` 具名参数对象; 数字 `quality` 与省略参数的路径保持 v1.0.0 行为, 选项对象仅在插件声明 `OPTIONS_API_VERSION>=1` 后开放.
+- [x] (测试) 参数矩阵覆盖: 旧入口等价性, 参数上下界钳制, 质量区间错误, 非有限抖动值, 能力元数据和调色板预算均已有仪器测试; 已在 G8441 (Android 9 / API 28, arm64-v8a) 上通过 `connectedDebugAndroidTest` 执行全部 5 项测试.
+
+插件通过元数据 `org.autojs.plugin.imagequant.OPTIONS_API_VERSION=1` 声明上述可选扩展. 基础探针仍为 `nativeAbi=1`, 最低宿主仍为 5239, 因而尚未实现 options API 的旧宿主可继续调用原有入口; 宿主侧只有在识别该能力版本并声明新 JNI 方法后才可向脚本开放参数对象.
+
+验收条件: 脚本可显式指定颜色数, 速度, 质量区间与抖动并得到符合预期的输出; 不传任何参数时输出与 v1.0.0 完全一致.
+
+## M2: 质量策略与失败回退
+
+当前 `minQuality == maxQuality == quality`, 当图像无法达到该质量下限时 `liq_image_quantize` 会失败并抛出通用 "Image quantization failed", 对调用方不友好.
+
+- [ ] (插件) 采用 pngquant 惯用的回退语义: 默认 `minQuality = 0`, 使量化在尽力而为下总能产出结果, 仅在显式设置下限且无法满足时才失败.
+- [ ] (插件/API) 通过 `liq_get_quantization_quality` 与 `liq_get_quantization_error` 返回实际达到的质量与误差, 便于脚本判断是否值得替换原图.
+- [ ] (插件) 为 "未达到质量下限" 这一可预期情况提供独立的错误类型或返回码, 与真正的内部失败区分开.
+- [ ] (测试) 使用低颜色预算 + 高质量下限构造 "无法满足" 场景, 验证回退与错误分类均符合预期.
+
+验收条件: 对无法满足质量下限的图像, 默认路径返回尽力而为的结果并附带实际质量, 显式严格模式返回可区分的类型化错误.
+
+## M3: 输入输出与色彩正确性
+
+- [ ] (插件) 兼容 `ARGB_8888` 等非 `RGBA_8888` 的常见 Bitmap 配置 (必要时在原生侧做通道转换), 而不是直接拒绝.
+- [ ] (插件/API) 提供直接写入调用方给定输出流或文件描述符的入口, 避免大图必须先在内存中完整持有 `byte[]`.
+- [ ] (插件) 明确 gamma / sRGB 处理策略 (当前 `liq_image_create_rgba_rows` 使用 gamma 0.0 即 sRGB 默认), 并在文档中说明输入假设.
+- [ ] (插件/API) 可选保留或丢弃 alpha 通道, 并在输出 PNG 中正确写入 tRNS.
+- [ ] (测试) 针对含透明度, 不同色域与不同 Bitmap 配置的样本, 校验输出可被标准解码器还原且视觉一致.
+
+验收条件: 常见 Bitmap 配置无需调用方预处理即可量化; 带透明度的图像输出正确, 且提供不经完整内存缓冲的输出通道.
+
+## M4: 大图, 性能与资源安全
+
+- [ ] (插件) 为超大图像设定可配置的像素数 / 内存上限, 在预算内明确拒绝而非触发 OOM.
+- [ ] (插件/API) 为长耗时量化提供取消入口, 使宿主可在脚本停止时及时中断.
+- [ ] (测试) 建立可提交的基准 (不同分辨率, 速度档与颜色数), 记录耗时与峰值内存, 作为回归基线.
+- [ ] (发布) 将关键基准纳入 CI 报告, 对显著回归给出告警.
+
+验收条件: 在设定预算内, 大图量化不会导致宿主 OOM; 取消请求能在有界时间内返回; 基准数据可复现并纳入 CI.
+
+## M5: 测试, 诊断与可复现构建
+
+- [ ] (测试) 为 JNI 桥接层补齐真机 / 模拟器仪器测试, 覆盖四种 ABI 的量化与探测闭环.
+- [ ] (测试) 建立金标准回归: 固定输入 + 固定参数产出稳定的调色板与像素指纹, 防止上游或编译器变化悄悄改变结果.
+- [ ] (测试) 对畸形与边界输入 (0 尺寸, 超大尺寸, 异常 stride, 非法格式) 做模糊/属性测试, 确认全部走类型化异常.
+- [ ] (发布) 在 CI 中执行一次可复现构建校验, 比对与随包 `BUILD-SOURCE.md` 一致的产物指纹.
+
+验收条件: 四种 ABI 的量化与探测均有自动化覆盖; 金标准与模糊测试纳入常规流水线; 可复现构建校验通过.
+
+## M6: 文档与示例
+
+- [ ] (文档) 提供可直接运行的脚本示例: 读取 PNG, 调用量化, 写回文件, 并对比前后体积.
+- [ ] (文档) 编写面向脚本作者的参数说明 (颜色数, 速度, 质量区间, 抖动) 与取舍建议.
+- [ ] (文档) 增加安装与故障排查页 (选择 ABI, 升级后重启, 最低宿主版本 5239, 常见错误含义).
+- [ ] (文档) README 增补 "效果对比" 小节, 用真实样例展示压缩比与视觉差异.
+
+验收条件: 新用户可仅凭文档完成安装, 调用与调参, 并能自行排查常见问题.
