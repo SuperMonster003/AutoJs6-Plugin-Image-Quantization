@@ -2,6 +2,7 @@
 #define AUTOJS6_PNG_QUANT_OPTIONS_H
 
 #include <cmath>
+#include <cstdint>
 
 namespace pngquant {
 
@@ -19,6 +20,8 @@ constexpr int kLegacySpeed = 8;
 constexpr float kLegacyDitheringLevel = 0.0F;
 constexpr int kLegacyPosterizeBits = 0;
 constexpr bool kLegacyPreserveAlpha = true;
+constexpr int64_t kDefaultMaxPixels = 16000000;
+constexpr int64_t kDefaultMaxMemoryBytes = 256LL * 1024LL * 1024LL;
 
 struct Options {
     int max_colors;
@@ -30,10 +33,17 @@ struct Options {
     bool preserve_alpha;
 };
 
+struct ResourceLimits {
+    uint64_t max_pixels;
+    uint64_t max_memory_bytes;
+};
+
 enum class OptionsError {
     kNone,
     kQualityRange,
     kDitheringNotFinite,
+    kMaxPixelsNotPositive,
+    kMaxMemoryBytesNotPositive,
 };
 
 constexpr int clamp(int value, int minimum, int maximum) {
@@ -83,12 +93,33 @@ inline OptionsError normalizeOptions(
     return OptionsError::kNone;
 }
 
+inline OptionsError normalizeResourceLimits(
+        int64_t max_pixels,
+        int64_t max_memory_bytes,
+        ResourceLimits &normalized) {
+    if (max_pixels <= 0) {
+        return OptionsError::kMaxPixelsNotPositive;
+    }
+    if (max_memory_bytes <= 0) {
+        return OptionsError::kMaxMemoryBytesNotPositive;
+    }
+    normalized = {
+            static_cast<uint64_t>(max_pixels),
+            static_cast<uint64_t>(max_memory_bytes),
+    };
+    return OptionsError::kNone;
+}
+
 inline const char *optionsErrorMessage(OptionsError error) {
     switch (error) {
         case OptionsError::kQualityRange:
             return "minQuality must not exceed maxQuality";
         case OptionsError::kDitheringNotFinite:
             return "ditheringLevel must be finite";
+        case OptionsError::kMaxPixelsNotPositive:
+            return "maxPixels must be positive";
+        case OptionsError::kMaxMemoryBytesNotPositive:
+            return "maxMemoryBytes must be positive";
         case OptionsError::kNone:
             return "";
     }
@@ -112,6 +143,8 @@ static_assert(legacyOptions(80).max_quality == 80, "legacy maximum quality chang
 static_assert(legacyOptions(80).dithering_level == 0.0F, "legacy dithering changed");
 static_assert(legacyOptions(80).posterize_bits == 0, "legacy posterization changed");
 static_assert(legacyOptions(80).preserve_alpha, "legacy alpha handling changed");
+static_assert(kDefaultMaxPixels == 16000000, "default pixel budget changed");
+static_assert(kDefaultMaxMemoryBytes == 268435456, "default memory budget changed");
 
 }  // namespace pngquant
 

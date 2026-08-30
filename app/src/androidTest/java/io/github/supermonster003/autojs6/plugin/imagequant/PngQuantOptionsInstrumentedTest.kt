@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.ColorSpace
 import android.graphics.Paint
 import android.os.Build
+import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.autojs.autojs.runtime.api.PngQuantBridge
@@ -20,6 +21,9 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.charset.StandardCharsets
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(AndroidJUnit4::class)
 class PngQuantOptionsInstrumentedTest {
@@ -212,6 +216,63 @@ class PngQuantOptionsInstrumentedTest {
         )
     }
 
+    @Test
+    fun v4RejectsPixelAndMemoryBudgetsBeforeLargeAllocation() =
+        withBitmap(gradientBitmap()) { bitmap ->
+            val pixelError = runCatching {
+                quantizeWithResourceControls(bitmap, maxPixels = bitmap.width * bitmap.height - 1L)
+            }.exceptionOrNull()
+            assertTrue(pixelError.toString(), pixelError is PngQuantBridge.ResourceLimitException)
+            pixelError as PngQuantBridge.ResourceLimitException
+            assertEquals("PIXEL_LIMIT", pixelError.reason)
+            assertEquals((bitmap.width * bitmap.height).toLong(), pixelError.actualPixels)
+            assertEquals((bitmap.width * bitmap.height - 1).toLong(), pixelError.maxPixels)
+
+            val memoryError = runCatching {
+                quantizeWithResourceControls(bitmap, maxMemoryBytes = 64L * 1024L)
+            }.exceptionOrNull()
+            assertTrue(memoryError.toString(), memoryError is PngQuantBridge.ResourceLimitException)
+            memoryError as PngQuantBridge.ResourceLimitException
+            assertEquals("MEMORY_LIMIT", memoryError.reason)
+            assertTrue(memoryError.requiredMemoryBytes > memoryError.maxMemoryBytes)
+        }
+
+    @Test
+    fun v4CancellationInterruptsInFlightQuantizationWithinBound() =
+        withBitmap(largeNoiseBitmap()) { bitmap ->
+            val token = PngQuantBridge.CancellationToken()
+            val started = CountDownLatch(1)
+            val error = AtomicReference<Throwable?>()
+            val worker = Thread {
+                started.countDown()
+                try {
+                    quantizeWithResourceControls(
+                        bitmap,
+                        speed = 1,
+                        maxPixels = 16_000_000L,
+                        maxMemoryBytes = 512L * 1024L * 1024L,
+                        cancellationToken = token,
+                    )
+                    error.set(AssertionError("Quantization completed before cancellation"))
+                } catch (caught: Throwable) {
+                    error.set(caught)
+                }
+            }
+            worker.start()
+            assertTrue(started.await(1, TimeUnit.SECONDS))
+            SystemClock.sleep(100L)
+            val cancelStarted = SystemClock.elapsedRealtime()
+            token.cancel()
+            worker.join(5_000L)
+
+            assertFalse("Cancellation exceeded 5 seconds", worker.isAlive)
+            assertTrue(
+                "Expected QuantizationCancelledException but was ${error.get()}",
+                error.get() is PngQuantBridge.QuantizationCancelledException,
+            )
+            assertTrue(SystemClock.elapsedRealtime() - cancelStarted < 5_000L)
+        }
+
     private fun quantize(bitmap: Bitmap, options: Options): ByteArray =
         PngQuantBridge.nativeQuantizeWithOptions(
             bitmap,
@@ -249,6 +310,32 @@ class PngQuantOptionsInstrumentedTest {
         preserveAlpha,
     )
 
+    private fun quantizeWithResourceControls(
+        bitmap: Bitmap,
+        maxColors: Int = 256,
+        speed: Int = 8,
+        minQuality: Int = 0,
+        maxQuality: Int = 100,
+        ditheringLevel: Float = 0.0F,
+        posterizeBits: Int = 0,
+        preserveAlpha: Boolean = true,
+        maxPixels: Long = 16_000_000L,
+        maxMemoryBytes: Long = 256L * 1024L * 1024L,
+        cancellationToken: PngQuantBridge.CancellationToken = PngQuantBridge.CancellationToken(),
+    ): PngQuantBridge.Result = PngQuantBridge.nativeQuantizeWithResourceControls(
+        bitmap,
+        maxColors,
+        speed,
+        minQuality,
+        maxQuality,
+        ditheringLevel,
+        posterizeBits,
+        preserveAlpha,
+        maxPixels,
+        maxMemoryBytes,
+        cancellationToken,
+    )
+
     private fun assertIllegalArgument(messagePart: String, block: () -> Unit) {
         val error = runCatching(block).exceptionOrNull()
         assertTrue("Expected IllegalArgumentException but was $error", error is IllegalArgumentException)
@@ -276,6 +363,19 @@ class PngQuantOptionsInstrumentedTest {
         }
         setPixels(colors, 0, width, 0, 0, width, height)
     }
+
+    private fun largeNoiseBitmap(): Bitmap =
+        Bitmap.createBitmap(2048, 2048, Bitmap.Config.ARGB_8888).apply {
+            var state = 0x12345678
+            val row = IntArray(width)
+            for (y in 0 until height) {
+                for (x in row.indices) {
+                    state = state * 1664525 + 1013904223
+                    row[x] = 0xff000000.toInt() or (state and 0x00ffffff)
+                }
+                setPixels(row, 0, width, 0, y, width, 1)
+            }
+        }
 
     private fun transparentBitmap(): Bitmap = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).apply {
         setPremultiplied(true)

@@ -1638,7 +1638,9 @@ LIQ_EXPORT LIQ_NONNULL liq_error liq_histogram_add_image(liq_histogram *input_hi
         return LIQ_ABORTED;
     }
 
-    const bool all_rows_at_once = liq_image_can_use_rgba_rows(input_image);
+    /* A progress callback doubles as a cancellation boundary for the JNI bridge. */
+    const bool all_rows_at_once = liq_image_can_use_rgba_rows(input_image) &&
+            !options->progress_callback;
 
     // Usual solution is to start from scratch when limit is exceeded, but that's not possible if it's not
     // the first image added
@@ -1652,6 +1654,11 @@ LIQ_EXPORT LIQ_NONNULL liq_error liq_histogram_add_image(liq_histogram *input_hi
         // histogram uses noise contrast map for importance. Color accuracy in noisy areas is not very important.
         // noise map does not include edges to avoid ruining anti-aliasing
         for(unsigned int row=0; row < rows; row++) {
+            if (!all_rows_at_once && (row & 15U) == 0U &&
+                liq_progress(options, options->progress_stage1 *
+                        (0.4f + 0.45f * (float)row / (float)rows))) {
+                return LIQ_ABORTED;
+            }
             bool added_ok;
             if (all_rows_at_once) {
                 added_ok = pam_computeacolorhash(input_hist->acht, (const rgba_pixel *const *)input_image->rows, cols, rows, input_image->importance_map);

@@ -24,11 +24,11 @@ val imageQuantNativeNdkVersion = "26.1.10909125"
 val imageQuantNativeNdkReleasePattern = Regex("r26b")
 val imageQuantNativeStl = "c++_static"
 val imageQuantNativeAbiVersion = 1
-val imageQuantOptionsApiVersion = 3
+val imageQuantOptionsApiVersion = 4
 val imageQuantNativeApiLevel = 24
 val requiredHostVersionCode = 5239L
 val supportedAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-val imageQuantApiAarSha256 = "39941be91b4e63b2d2b32bd2eadca47d84e18dc4055274316db8ad192e8dfcfe"
+val imageQuantApiAarSha256 = "4d3994faa5e04653ccdb6b3ff1c0180aeb772087c408b775e422a80afcde7175"
 val imageQuantLicenseAssets = file("$projectDir/src/main/assets/licenses/imagequant")
 val requiredImageQuantLicenseAssetNames = setOf(
     "BUILD-SOURCE.md",
@@ -59,6 +59,8 @@ val requiredJniSymbols = setOf(
     "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithResult",
     "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithColorOptions",
     "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeToFileDescriptor",
+    "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeWithResourceControls",
+    "Java_org_autojs_autojs_runtime_api_PngQuantBridge_nativeQuantizeToFileDescriptorWithResourceControls",
 )
 
 fun ByteArray.sha256Hex(): String = MessageDigest.getInstance("SHA-256")
@@ -286,13 +288,20 @@ fun verifyImageQuantSourceAndLicenses() {
         "nativeQuantizeWithOptions" !in bridge ||
         "nativeQuantizeWithResult" !in bridge ||
         "nativeQuantizeWithColorOptions" !in bridge ||
-        "nativeQuantizeToFileDescriptor" !in bridge
+        "nativeQuantizeToFileDescriptor" !in bridge ||
+        "nativeQuantizeWithResourceControls" !in bridge ||
+        "nativeQuantizeToFileDescriptorWithResourceControls" !in bridge ||
+        "liq_attr_set_progress_callback" !in bridge ||
+        "ResourceBudget" !in bridge
     ) {
         throw GradleException("Image Quantization JNI source does not implement the contract safely")
     }
     val encoder = file("src/main/cpp/PngMemoryEncoder.c").readText()
-    if ("png_set_sRGB" !in encoder || "pngquant_encode_indexed_png_to_fd" !in encoder) {
-        throw GradleException("Image Quantization PNG encoder does not implement the sRGB/FD contract")
+    if ("png_set_sRGB" !in encoder ||
+        "pngquant_encode_indexed_png_to_fd" !in encoder ||
+        "pngquant_is_cancelled" !in encoder
+    ) {
+        throw GradleException("Image Quantization PNG encoder does not implement the sRGB/FD/resource contract")
     }
 }
 

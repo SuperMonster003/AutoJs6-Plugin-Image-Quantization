@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "environment": {
+    "sdk": 33,
+    "abi": "x86_64",
+    "model": "sdk_gphone64_x86_64",
+    "device": "emu64x",
+    "profile": "pixel_6_pro",
+    "cores": 4,
+    "ramMiB": 2048,
+    "heapMiB": 384
+  },
+  "iterations": 3,
+  "thresholds": {
+    "durationRegressionPercent": 40,
+    "memoryRegressionPercent": 10
+  },
+  "cases": [
+    {
+      "id": "640x360-s10-c64",
+      "width": 640,
+      "height": 360,
+      "speed": 10,
+      "maxColors": 64,
+      "medianDurationMs": 520,
+      "peakWorkingMemoryBytes": 4860668,
+      "outputBytes": 174219
+    },
+    {
+      "id": "640x360-s4-c256",
+      "width": 640,
+      "height": 360,
+      "speed": 4,
+      "maxColors": 256,
+      "medianDurationMs": 4526,
+      "peakWorkingMemoryBytes": 19159978,
+      "outputBytes": 232027
+    },
+    {
+      "id": "1280x720-s8-c128",
+      "width": 1280,
+      "height": 720,
+      "speed": 8,
+      "maxColors": 128,
+      "medianDurationMs": 1900,
+      "peakWorkingMemoryBytes": 21951093,
+      "outputBytes": 810603
+    },
+    {
+      "id": "1280x720-s3-c256",
+      "width": 1280,
+      "height": 720,
+      "speed": 3,
+      "maxColors": 256,
+      "medianDurationMs": 18060,
+      "peakWorkingMemoryBytes": 67607706,
+      "outputBytes": 924805
+    },
+    {
+      "id": "1920x1080-s10-c64",
+      "width": 1920,
+      "height": 1080,
+      "speed": 10,
+      "maxColors": 64,
+      "medianDurationMs": 2543,
+      "peakWorkingMemoryBytes": 43610155,
+      "outputBytes": 1563895
+    },
+    {
+      "id": "1920x1080-s8-c256",
+      "width": 1920,
+      "height": 1080,
+      "speed": 8,
+      "maxColors": 256,
+      "medianDurationMs": 4251,
+      "peakWorkingMemoryBytes": 43634731,
+      "outputBytes": 2079207
+    }
+  ]
+}

@@ -8,6 +8,7 @@
     "v1.0.0": {
       "released_date": "2026/08/31",
       "feature": [
+        "리소스 안전 `OPTIONS_API_VERSION=4` 추가: 기본 16000000 픽셀 및 256 MiB 추가 작업 메모리 예산을 설정할 수 있고 OOM 전에 세부 정보가 있는 형식화 예외로 실패합니다; 결과는 계산된 최대 메모리를 보고하며 명시적 취소 또는 호스트 스크립트 중지가 활성 네이티브 작업을 중단합니다",
         "색상을 정확히 처리하는 `OPTIONS_API_VERSION=3` 입출력을 추가했습니다: 일반, 하드웨어 및 광색역 Bitmap을 sRGB로 정규화하고, `preserveAlpha`가 tRNS 또는 불투명 출력을 제어하며, 새로운 FileDescriptor 진입점이 전체 인코딩 바이트 배열을 만들지 않고 PNG를 스트리밍합니다",
         "계약 버전 1 검색을 지원하는 AutoJs6용 독립 libimagequant 2.17.0 및 libpng 1.6.49 네이티브 런타임 플러그인 출시",
         "arm64-v8a, armeabi-v7a, x86 및 x86_64용 단일 ABI APK와 ABI마다 c++_static으로 빌드한 자체 포함 libpngquant_bridge.so 하나씩을 포함하는 universal APK 추가",

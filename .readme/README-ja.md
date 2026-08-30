@@ -121,6 +121,7 @@ x86_64
 
 ###### 2026/08/31
 
+* `機能` リソース安全な `OPTIONS_API_VERSION=4` を追加: 既定の 16000000 ピクセルと 256 MiB 追加作業メモリ予算を設定可能にし, OOM 前に詳細付きの型付き例外を返します; 結果は計上済みピークメモリを報告し, 明示的なキャンセルまたはホストのスクリプト停止で実行中のネイティブ処理を中断します
 * `機能` 色を正しく扱う `OPTIONS_API_VERSION=3` の入出力を追加: 一般的な Bitmap, ハードウェア Bitmap, 広色域 Bitmap を sRGB に正規化し, `preserveAlpha` が tRNS または不透明出力を制御し, 新しい FileDescriptor エントリが完全なエンコード済みバイト配列を構築せず PNG をストリーム書き込みします
 * `機能` AutoJs6 向けの独立した libimagequant 2.17.0 と libpng 1.6.49 ネイティブランタイムプラグインを契約バージョン 1 の検出機能とともに公開
 * `機能` arm64-v8a, armeabi-v7a, x86, x86_64 用の単一 ABI APK と, ABI ごとに c++_static でビルドした自己完結 libpngquant_bridge.so を 1 つずつ含む universal APK を追加

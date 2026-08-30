@@ -8,6 +8,7 @@
     "v1.0.0": {
       "released_date": "2026/08/31",
       "feature": [
+        "Ajoute `OPTIONS_API_VERSION=4` avec securite des ressources: les limites configurables par defaut de 16000000 pixels et 256 MiB de memoire de travail supplementaire echouent avec des details types avant un OOM; les resultats indiquent le pic de memoire comptabilise et l'annulation explicite ou l'arret du script interrompent le travail natif actif",
         "Ajoute des entrees et sorties aux couleurs correctes avec `OPTIONS_API_VERSION=3`: les Bitmaps courants, materiels et a large gamut sont normalises en sRGB; `preserveAlpha` controle tRNS ou la sortie opaque; et la nouvelle entree FileDescriptor diffuse le PNG sans construire un tableau complet d'octets encodes",
         "Publication du plugin autonome libimagequant 2.17.0 et libpng 1.6.49 pour AutoJs6 avec découverte par le contrat version 1",
         "Ajout d'APK à ABI unique pour arm64-v8a, armeabi-v7a, x86 et x86_64, ainsi que d'un APK universal contenant quatre bibliothèques libpngquant_bridge.so autonomes compilées avec c++_static, une pour chaque ABI",
