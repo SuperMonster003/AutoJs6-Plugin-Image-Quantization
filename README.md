@@ -47,6 +47,26 @@
 
 AutoJs6 Image Quantization 插件提供 libimagequant 2.17.0 和 libpng 1.6.49 原生运行时, 用于处理 PNG 质量量化请求.
 
+### 可运行示例与完整指南
+
+把 `input.png` 与示例脚本放在同一目录即可生成 `output.quantized.png`; 脚本会打印压缩前后体积, 实际质量, 量化误差和峰值附加工作内存. 完整指南说明 ABI 选择, 所有参数, 返回字段与错误码.
+
+- [可直接运行的 AutoJs6 脚本](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/examples/png-quantization.js)
+- [PNG 量化完整指南](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/PNG_QUANTIZATION_GUIDE.zh-Hans.md)
+
+### 效果对比
+
+下面是真实通过插件 x86_64 JNI 路径处理的 1536x1024 样例. 输出使用 256 色, speed 4, 尽力而为质量区间和 1.0 抖动. x86_64 逐字节锁定展示文件; 四 ABI 门禁同时验证索引结构, 压缩率及解码后 RGB 误差.
+
+| 原始真彩色 PNG | 插件量化 PNG |
+| --- | --- |
+| <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-source.png?raw=true" alt="原始真彩色 PNG" width="480" /> | <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-quantized.png?raw=true" alt="插件量化 PNG" width="480" /> |
+| 2,416,557 字节, 真彩色 | 724,168 字节, 256 色调色板 |
+
+文件减少 `1,692,389` 字节, 即 `70.03%`; 插件报告实际质量 `69`, 量化误差 `9.832701580618945`, 解码后像素 SSIM 为 `0.860355`, PSNR 为 `33.5517 dB`.
+
+100% 查看时, 平滑天空与虚化植物中可见轻微抖动颗粒, 少数低对比纹理发生合并; 主体轮廓, 橙皮, 杯釉, 织物和木纹仍保持清楚. 这是单一样例而非对任意图片的压缩率承诺.
+
 ******
 
 ### 插件契约

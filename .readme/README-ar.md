@@ -47,6 +47,26 @@
 
 توفر إضافة Image Quantization لتطبيق AutoJs6 وقت التشغيل الأصلي libimagequant 2.17.0 و libpng 1.6.49 لطلبات تكميم جودة PNG.
 
+### مثال قابل للتشغيل ودليل كامل
+
+ضع `input.png` بجانب المثال لإنشاء `output.quantized.png`. يطبع النص الحجم قبل المعالجة وبعدها والجودة المحققة وخطأ التكميم وذروة ذاكرة العمل الإضافية. يغطي الدليل الكامل اختيار ABI وكل الخيارات وحقول النتيجة ورموز الخطأ.
+
+- [نص AutoJs6 جاهز للتشغيل](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/examples/png-quantization.js)
+- [دليل تكميم PNG الكامل (بالإنجليزية)](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/PNG_QUANTIZATION_GUIDE.en.md)
+
+### مقارنة النتيجة
+
+عولج هذا المثال 1536x1024 عبر مسار JNI الحقيقي x86_64 للإضافة باستخدام 256 لونا و speed 4 وحدود جودة بأفضل جهد وتشويشا 1.0. يثبت x86_64 الملف المعروض بايتا ببايت; كما تتحقق بوابة البنيات الأربع من البنية المفهرسة ونسبة الضغط وخطأ RGB بعد فك الترميز.
+
+| PNG أصلي truecolor | PNG مكمم بواسطة الإضافة |
+| --- | --- |
+| <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-source.png?raw=true" alt="PNG أصلي truecolor" width="480" /> | <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-quantized.png?raw=true" alt="PNG مكمم بواسطة الإضافة" width="480" /> |
+| 2,416,557 بايت, truecolor | 724,168 بايت, لوحة 256 لونا |
+
+انخفض الملف بمقدار `1,692,389` بايت, أي `70.03%`. أبلغت الإضافة عن جودة `69` وخطأ `9.832701580618945`; وبلغ SSIM للبكسلات المفكوكة `0.860355` و PSNR مقدار `33.5517 dB`.
+
+عند عرض 100% تظهر حبيبات تشويش خفيفة في السماء الناعمة والنباتات غير المركزة وتندمج بعض الخامات منخفضة التباين. تبقى الحواف وقشر الحمضيات وطلاء الخزف والكتان وعروق الخشب واضحة. هذا مثال حقيقي واحد وليس نسبة مضمونة لكل صورة.
+
 ******
 
 ### عقد الإضافة

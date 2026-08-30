@@ -47,6 +47,26 @@ The current README.md supports the following languages:
 
 The AutoJs6 Image Quantization plugin supplies the native libimagequant 2.17.0 and libpng 1.6.49 runtime used when PNG quality quantization is requested.
 
+### Runnable example and complete guide
+
+Put `input.png` beside the example to create `output.quantized.png`. The script prints the before and after sizes, achieved quality, quantization error, and peak additional working memory. The complete guide covers ABI selection, every option, result fields, and error codes.
+
+- [Runnable AutoJs6 script](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/examples/png-quantization.js)
+- [Complete PNG quantization guide](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/PNG_QUANTIZATION_GUIDE.en.md)
+
+### Output comparison
+
+This 1536x1024 sample was processed through the plugin's real x86_64 JNI path with 256 colors, speed 4, best-effort quality bounds, and 1.0 dithering. x86_64 locks the displayed file byte for byte; the four-ABI gate also verifies indexed structure, compression ratio, and decoded RGB error.
+
+| Original truecolor PNG | Plugin-quantized PNG |
+| --- | --- |
+| <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-source.png?raw=true" alt="Original truecolor PNG" width="480" /> | <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-quantized.png?raw=true" alt="Plugin-quantized PNG" width="480" /> |
+| 2,416,557 bytes, truecolor | 724,168 bytes, 256-color palette |
+
+The file is `1,692,389` bytes smaller, a `70.03%` reduction. The plugin reports achieved quality `69` and quantization error `9.832701580618945`; decoded-pixel SSIM is `0.860355` and PSNR is `33.5517 dB`.
+
+At 100%, slight dither grain is visible in the smooth sky and defocused foliage, and a few low-contrast textures merge. Subject edges, citrus peel, ceramic glaze, linen, and wood grain remain clear. This is one real fixture, not a promised ratio for every image.
+
 ******
 
 ### Plugin contract

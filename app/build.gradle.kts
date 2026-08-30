@@ -70,6 +70,77 @@ fun ByteArray.sha256Hex(): String = MessageDigest.getInstance("SHA-256")
     .digest(this)
     .joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
+data class PngDocumentationInfo(
+    val width: Int,
+    val height: Int,
+    val bitDepth: Int,
+    val colorType: Int,
+    val paletteEntries: Int?,
+)
+
+fun ByteArray.readPngUnsignedInt(offset: Int): Long {
+    if (offset < 0 || offset + 4 > size) {
+        throw GradleException("Truncated PNG integer at offset $offset")
+    }
+    return ((this[offset].toLong() and 0xffL) shl 24) or
+        ((this[offset + 1].toLong() and 0xffL) shl 16) or
+        ((this[offset + 2].toLong() and 0xffL) shl 8) or
+        (this[offset + 3].toLong() and 0xffL)
+}
+
+fun ByteArray.readPngDocumentationInfo(label: String): PngDocumentationInfo {
+    val signature = byteArrayOf(
+        0x89.toByte(), 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    )
+    if (size < 33 || !copyOfRange(0, signature.size).contentEquals(signature)) {
+        throw GradleException("$label is not a complete PNG")
+    }
+    var offset = signature.size
+    var width: Int? = null
+    var height: Int? = null
+    var bitDepth: Int? = null
+    var colorType: Int? = null
+    var paletteEntries: Int? = null
+    var sawEnd = false
+    while (offset + 12 <= size) {
+        val length = readPngUnsignedInt(offset)
+        val chunkEnd = offset.toLong() + 12L + length
+        if (length > Int.MAX_VALUE || chunkEnd > size.toLong()) {
+            throw GradleException("$label contains a truncated PNG chunk at offset $offset")
+        }
+        val chunkLength = length.toInt()
+        val type = String(this, offset + 4, 4, StandardCharsets.US_ASCII)
+        val dataOffset = offset + 8
+        when (type) {
+            "IHDR" -> {
+                if (offset != signature.size || chunkLength != 13) {
+                    throw GradleException("$label has an invalid IHDR chunk")
+                }
+                width = readPngUnsignedInt(dataOffset).toInt()
+                height = readPngUnsignedInt(dataOffset + 4).toInt()
+                bitDepth = this[dataOffset + 8].toInt() and 0xff
+                colorType = this[dataOffset + 9].toInt() and 0xff
+            }
+            "PLTE" -> {
+                if (chunkLength == 0 || chunkLength % 3 != 0) {
+                    throw GradleException("$label has an invalid PLTE chunk")
+                }
+                paletteEntries = chunkLength / 3
+            }
+            "IEND" -> {
+                if (chunkLength != 0) throw GradleException("$label has an invalid IEND chunk")
+                sawEnd = true
+            }
+        }
+        offset = chunkEnd.toInt()
+        if (sawEnd) break
+    }
+    if (!sawEnd || width == null || height == null || bitDepth == null || colorType == null) {
+        throw GradleException("$label is missing required PNG chunks")
+    }
+    return PngDocumentationInfo(width, height, bitDepth, colorType, paletteEntries)
+}
+
 fun verifyElfHeader(payload: ByteArray, abi: String) {
     if (payload.size < 20 || !payload.copyOfRange(0, 4).contentEquals(byteArrayOf(0x7f, 0x45, 0x4c, 0x46))) {
         throw GradleException("Image Quantization payload for $abi is not an ELF file")
@@ -784,6 +855,10 @@ android {
             keepDebugSymbols += "**/libpngquant_bridge.so"
         }
     }
+
+    sourceSets {
+        getByName("androidTest").assets.directories.add(rootProject.file("docs/assets").absolutePath)
+    }
 }
 
 androidComponents {
@@ -815,6 +890,85 @@ dependencies {
 
 tasks {
     withType(JavaCompile::class.java) { options.encoding = "UTF-8" }
+
+    val verifyImageQuantDocumentation = register("verifyImageQuantDocumentation") {
+        group = "verification"
+        description = "Verifies the runnable example, guides, README comparison, and PNG fixtures"
+        val sourceAsset = rootProject.file("docs/assets/market-source.png")
+        val quantizedAsset = rootProject.file("docs/assets/market-quantized.png")
+        val example = rootProject.file("examples/png-quantization.js")
+        val guideFiles = listOf(
+            rootProject.file("docs/PNG_QUANTIZATION_GUIDE.zh-Hans.md"),
+            rootProject.file("docs/PNG_QUANTIZATION_GUIDE.en.md"),
+            rootProject.file("docs/assets/README.md"),
+        )
+        val readmeFiles = listOf(rootProject.file("README.md")) + listOf(
+            "zh-Hans", "zh-Hant-HK", "zh-Hant-TW", "en", "fr", "es", "ja", "ko", "ru", "ar",
+        ).map { rootProject.file(".readme/README-$it.md") }
+        inputs.files(sourceAsset, quantizedAsset, example)
+        inputs.files(guideFiles, readmeFiles)
+        inputs.files(rootProject.file(".readme/template_readme.md"))
+        inputs.files(rootProject.fileTree(".readme") { include("lang_*.json") })
+
+        doLast {
+            val sourceBytes = sourceAsset.readBytes()
+            val quantizedBytes = quantizedAsset.readBytes()
+            val sourceInfo = sourceBytes.readPngDocumentationInfo("market-source.png")
+            val quantizedInfo = quantizedBytes.readPngDocumentationInfo("market-quantized.png")
+            if (sourceBytes.size != 2_416_557 ||
+                sourceBytes.sha256Hex() != "64a51891db0f772184f63a90e04b2775e6f0c379c8c07ba2c0d54b7d7f6ccdb4" ||
+                sourceInfo != PngDocumentationInfo(1536, 1024, 8, 2, null)
+            ) {
+                throw GradleException(
+                    "README source PNG no longer matches its documented fixture: " +
+                        "bytes=${sourceBytes.size} sha256=${sourceBytes.sha256Hex()} info=$sourceInfo",
+                )
+            }
+            if (quantizedBytes.size != 724_168 ||
+                quantizedBytes.sha256Hex() != "c89c44b41fab5d2110d1f53a31dbc7226dfe2b58df4d1b35b4be9095b0bdf6f1" ||
+                quantizedInfo != PngDocumentationInfo(1536, 1024, 8, 3, 256)
+            ) {
+                throw GradleException(
+                    "README quantized PNG no longer matches its documented fixture: " +
+                        "bytes=${quantizedBytes.size} sha256=${quantizedBytes.sha256Hex()} info=$quantizedInfo",
+                )
+            }
+            val exampleText = example.readText(StandardCharsets.UTF_8)
+            listOf(
+                "images.quantizeToFile(sourcePath, outputPath, options)",
+                "maxColors: 256",
+                "speed: 4",
+                "minQuality: 0",
+                "maxQuality: 100",
+                "ditheringLevel: 1.0",
+                "maxPixels: 16000000",
+                "maxMemoryBytes: 256 * 1024 * 1024",
+                "savedPercent.toFixed(2)",
+            ).forEach { required ->
+                if (required !in exampleText) {
+                    throw GradleException("Runnable example is missing required fragment: $required")
+                }
+            }
+            val documentationFiles = guideFiles + readmeFiles
+            documentationFiles.forEach { documentationFile ->
+                val text = documentationFile.readText(StandardCharsets.UTF_8)
+                listOf("market-source.png", "market-quantized.png", "70.03%").forEach { required ->
+                    if (required !in text) {
+                        throw GradleException("${documentationFile.name} is missing documented comparison value: $required")
+                    }
+                }
+                if ("724,168" !in text && "724168" !in text) {
+                    throw GradleException(
+                        "${documentationFile.name} is missing the documented 724168-byte output size",
+                    )
+                }
+            }
+            println(
+                "Verified Image Quantization documentation: " +
+                    "2416557 -> 724168 bytes (70.03%), 1536x1024 truecolor -> 256-color indexed PNG",
+            )
+        }
+    }
 
     val verificationTasks = listOf("Debug" to "debug", "Release" to "release").map { (title, name) ->
         register("verifyImageQuant${title}Apks") {
@@ -861,7 +1015,7 @@ tasks {
     register("verifyImageQuantApks") {
         group = "verification"
         description = "Verifies debug and release Image Quantization APK artifacts"
-        dependsOn(verificationTasks, verifyImageQuantReproducibleBuild)
+        dependsOn(verificationTasks, verifyImageQuantReproducibleBuild, verifyImageQuantDocumentation)
     }
 
     val verifyImageQuantReleaseSigning = register("verifyImageQuantReleaseSigning") {

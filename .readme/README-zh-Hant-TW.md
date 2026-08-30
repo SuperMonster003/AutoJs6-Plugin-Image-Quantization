@@ -47,6 +47,26 @@
 
 AutoJs6 Image Quantization 外掛提供 libimagequant 2.17.0 和 libpng 1.6.49 原生執行階段, 用於處理 PNG 品質量化要求.
 
+### 可執行範例與完整指南
+
+把 `input.png` 與範例腳本放在同一目錄即可產生 `output.quantized.png`; 腳本會列印壓縮前後容量, 實際品質, 量化誤差和峰值額外工作記憶體. 完整指南說明 ABI 選擇, 所有參數, 回傳欄位與錯誤碼.
+
+- [可直接執行的 AutoJs6 腳本](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/examples/png-quantization.js)
+- [PNG 量化完整指南 (簡體中文)](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/PNG_QUANTIZATION_GUIDE.zh-Hans.md)
+
+### 效果比較
+
+以下是實際透過外掛 x86_64 JNI 路徑處理的 1536x1024 範例. 輸出使用 256 色, speed 4, 盡力而為品質區間和 1.0 抖動. x86_64 逐位元組鎖定展示檔案; 四 ABI 門禁同時驗證索引結構, 壓縮率及解碼後 RGB 誤差.
+
+| 原始全彩 PNG | 外掛量化 PNG |
+| --- | --- |
+| <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-source.png?raw=true" alt="原始全彩 PNG" width="480" /> | <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-quantized.png?raw=true" alt="外掛量化 PNG" width="480" /> |
+| 2,416,557 位元組, 全彩 | 724,168 位元組, 256 色調色盤 |
+
+檔案減少 `1,692,389` 位元組, 即 `70.03%`; 外掛回報實際品質 `69`, 量化誤差 `9.832701580618945`, 解碼後像素 SSIM 為 `0.860355`, PSNR 為 `33.5517 dB`.
+
+以 100% 檢視時, 平滑天空與失焦植物中可見輕微抖動顆粒, 少數低對比紋理有所合併; 主體輪廓, 橙皮, 杯釉, 布料和木紋仍然清晰. 這是單一範例, 並非對任何圖片的壓縮率保證.
+
 ******
 
 ### 外掛契約

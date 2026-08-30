@@ -38,6 +38,26 @@
 
 {{ p_introduction }}
 
+### {{ h3_script_guide }}
+
+{{ p_script_guide }}
+
+- [{{ text_runnable_example }}]({{ repo_url }}/blob/master/examples/png-quantization.js)
+- [{{ text_full_guide }}]({{ repo_url }}/blob/master/{{ guide_path }})
+
+### {{ h3_effect_comparison }}
+
+{{ p_effect_intro }}
+
+| {{ text_original_png }} | {{ text_quantized_png }} |
+| --- | --- |
+| <img src="{{ repo_url }}/blob/master/docs/assets/market-source.png?raw=true" alt="{{ text_original_png }}" width="480" /> | <img src="{{ repo_url }}/blob/master/docs/assets/market-quantized.png?raw=true" alt="{{ text_quantized_png }}" width="480" /> |
+| {{ text_original_caption }} | {{ text_quantized_caption }} |
+
+{{ p_effect_metrics }}
+
+{{ p_effect_visual }}
+
 ******
 
 ### {{ h3_contract }}

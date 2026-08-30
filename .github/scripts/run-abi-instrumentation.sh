@@ -24,11 +24,11 @@ adb install -r -t --abi "$abi" "$target_apk"
 adb install -r -t --abi "$abi" "$test_apk"
 
 instrumentation_output="$(adb shell am instrument -w -r \
-  -e class io.github.supermonster003.autojs6.plugin.imagequant.PngQuantRegressionInstrumentedTest \
+  -e class io.github.supermonster003.autojs6.plugin.imagequant.PngQuantRegressionInstrumentedTest,io.github.supermonster003.autojs6.plugin.imagequant.PngQuantDocumentationInstrumentedTest \
   -e pngquantExpectedAbi "$abi" \
   io.github.supermonster003.autojs6.plugin.imagequant.test/androidx.test.runner.AndroidJUnitRunner)"
 printf '%s\n' "$instrumentation_output"
-printf '%s\n' "$instrumentation_output" | grep -Fq 'OK (3 tests)' || {
+printf '%s\n' "$instrumentation_output" | grep -Fq 'OK (4 tests)' || {
   echo "Image Quantization $abi regression suite did not pass" >&2
   exit 1
 }

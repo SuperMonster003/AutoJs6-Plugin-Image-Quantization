@@ -47,6 +47,26 @@ El README.md actual admite los siguientes idiomas:
 
 El plugin Image Quantization de AutoJs6 proporciona los runtimes nativos libimagequant 2.17.0 y libpng 1.6.49 para las solicitudes de cuantización de calidad PNG.
 
+### Ejemplo ejecutable y guía completa
+
+Coloca `input.png` junto al ejemplo para crear `output.quantized.png`. El script muestra los tamaños anterior y posterior, la calidad obtenida, el error de cuantización y el pico de memoria de trabajo adicional. La guía completa cubre la elección de ABI, todas las opciones, los campos de resultado y los códigos de error.
+
+- [Script de AutoJs6 listo para ejecutar](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/examples/png-quantization.js)
+- [Guía completa de cuantización PNG (inglés)](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/PNG_QUANTIZATION_GUIDE.en.md)
+
+### Comparación del resultado
+
+Esta muestra de 1536x1024 se procesó mediante la ruta JNI x86_64 real del plugin con 256 colores, speed 4, límites de calidad de mejor esfuerzo y tramado 1.0. x86_64 fija el archivo mostrado byte a byte; la puerta de cuatro ABI también verifica la estructura indexada, la compresión y el error RGB decodificado.
+
+| PNG truecolor original | PNG cuantizado por el plugin |
+| --- | --- |
+| <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-source.png?raw=true" alt="PNG truecolor original" width="480" /> | <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-quantized.png?raw=true" alt="PNG cuantizado por el plugin" width="480" /> |
+| 2,416,557 bytes, truecolor | 724,168 bytes, paleta de 256 colores |
+
+El archivo reduce `1,692,389` bytes, un `70.03%`. El plugin informa calidad obtenida `69` y error `9.832701580618945`; el SSIM de píxeles decodificados es `0.860355` y el PSNR `33.5517 dB`.
+
+Al 100%, se aprecia un grano de tramado leve en el cielo liso y la vegetación desenfocada, y se fusionan algunas texturas de poco contraste. Los bordes, la piel de los cítricos, el esmalte, el lino y la madera siguen claros. Es una muestra real, no una proporción garantizada para todas las imágenes.
+
 ******
 
 ### Contrato del plugin

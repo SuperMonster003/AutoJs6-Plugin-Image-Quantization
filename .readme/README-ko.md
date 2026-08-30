@@ -47,6 +47,26 @@
 
 AutoJs6 Image Quantization 플러그인은 PNG 품질 양자화 요청에 사용하는 libimagequant 2.17.0 및 libpng 1.6.49 네이티브 런타임을 제공합니다.
 
+### 실행 가능한 예제와 전체 가이드
+
+`input.png`를 예제와 같은 디렉터리에 두면 `output.quantized.png`가 생성됩니다. 스크립트는 처리 전후 크기, 실제 품질, 양자화 오차 및 추가 작업 메모리 최고값을 출력합니다. 전체 가이드는 ABI 선택, 모든 옵션, 결과 필드 및 오류 코드를 설명합니다.
+
+- [바로 실행할 수 있는 AutoJs6 스크립트](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/examples/png-quantization.js)
+- [PNG 양자화 전체 가이드 (영어)](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/PNG_QUANTIZATION_GUIDE.en.md)
+
+### 출력 비교
+
+이 1536x1024 샘플은 플러그인의 실제 x86_64 JNI 경로에서 256색, speed 4, 최선 노력 품질 범위와 1.0 디더링으로 처리했습니다. x86_64는 표시 파일을 바이트 단위로 고정하며 4 ABI 게이트는 인덱스 구조, 압축률 및 디코딩 RGB 오차도 검증합니다.
+
+| 원본 truecolor PNG | 플러그인 양자화 PNG |
+| --- | --- |
+| <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-source.png?raw=true" alt="원본 truecolor PNG" width="480" /> | <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-quantized.png?raw=true" alt="플러그인 양자화 PNG" width="480" /> |
+| 2,416,557바이트, truecolor | 724,168바이트, 256색 팔레트 |
+
+파일은 `1,692,389`바이트, 즉 `70.03%` 감소했습니다. 플러그인이 보고한 실제 품질은 `69`, 양자화 오차는 `9.832701580618945`이며 디코딩 픽셀 SSIM은 `0.860355`, PSNR은 `33.5517 dB`입니다.
+
+100% 보기에서는 부드러운 하늘과 흐린 식물에 약한 디더 입자가 보이고 일부 저대비 질감이 합쳐집니다. 피사체 가장자리, 오렌지 껍질, 도자기 유약, 리넨과 나뭇결은 선명하게 유지됩니다. 이는 실제 한 샘플이며 모든 이미지에 같은 비율을 보장하지 않습니다.
+
 ******
 
 ### 플러그인 계약

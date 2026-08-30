@@ -47,6 +47,26 @@
 
 AutoJs6 Image Quantization プラグインは PNG 品質量子化要求に使用する libimagequant 2.17.0 と libpng 1.6.49 のネイティブランタイムを提供します.
 
+### 実行可能な例と完全ガイド
+
+`input.png` をサンプルと同じディレクトリに置くと `output.quantized.png` を生成できます. スクリプトは処理前後のサイズ, 実品質, 量子化誤差, 追加作業メモリのピークを表示します. 完全ガイドでは ABI 選択, 全オプション, 結果フィールド, エラーコードを説明します.
+
+- [そのまま実行できる AutoJs6 スクリプト](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/examples/png-quantization.js)
+- [PNG 量子化完全ガイド (英語)](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/PNG_QUANTIZATION_GUIDE.en.md)
+
+### 出力比較
+
+この 1536x1024 サンプルはプラグインの実際の x86_64 JNI 経路で 256 色, speed 4, ベストエフォート品質範囲, ディザリング 1.0 を使用して処理しました. x86_64 は表示ファイルをバイト単位で固定し, 4 ABI ゲートはインデックス構造, 圧縮率, デコード後 RGB 誤差も検証します.
+
+| 元の truecolor PNG | プラグイン量子化 PNG |
+| --- | --- |
+| <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-source.png?raw=true" alt="元の truecolor PNG" width="480" /> | <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-quantized.png?raw=true" alt="プラグイン量子化 PNG" width="480" /> |
+| 2,416,557 バイト, truecolor | 724,168 バイト, 256 色パレット |
+
+`1,692,389` バイト, `70.03%` 削減しました. プラグインの実品質は `69`, 量子化誤差は `9.832701580618945`, デコード後ピクセルの SSIM は `0.860355`, PSNR は `33.5517 dB` です.
+
+100% 表示では滑らかな空とぼけた植物に軽いディザ粒子が見え, 一部の低コントラストテクスチャが統合されます. 輪郭, オレンジの皮, 陶器の釉薬, リネン, 木目は明瞭です. これは実際の 1 サンプルであり, すべての画像に同じ比率を保証するものではありません.
+
 ******
 
 ### プラグイン契約

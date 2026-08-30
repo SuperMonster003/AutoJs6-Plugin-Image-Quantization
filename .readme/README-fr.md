@@ -47,6 +47,26 @@ Le README.md actuel prend en charge les langues suivantes:
 
 Le plugin Image Quantization d'AutoJs6 fournit les runtimes natifs libimagequant 2.17.0 et libpng 1.6.49 utilisés pour les demandes de quantification de qualité PNG.
 
+### Exemple exécutable et guide complet
+
+Placez `input.png` à côté de l'exemple pour créer `output.quantized.png`. Le script affiche les tailles avant et après, la qualité obtenue, l'erreur de quantification et le pic de mémoire de travail supplémentaire. Le guide complet couvre le choix de l'ABI, toutes les options, les champs de résultat et les codes d'erreur.
+
+- [Script AutoJs6 directement exécutable](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/examples/png-quantization.js)
+- [Guide complet de quantification PNG (anglais)](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/PNG_QUANTIZATION_GUIDE.en.md)
+
+### Comparaison du résultat
+
+Cet exemple 1536x1024 a été traité par le véritable chemin JNI x86_64 du plugin avec 256 couleurs, speed 4, des limites de qualité best effort et un tramage de 1.0. x86_64 verrouille le fichier affiché octet par octet; la porte quatre ABI vérifie aussi la structure indexée, le taux de compression et l'erreur RGB décodée.
+
+| PNG truecolor original | PNG quantifié par le plugin |
+| --- | --- |
+| <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-source.png?raw=true" alt="PNG truecolor original" width="480" /> | <img src="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/assets/market-quantized.png?raw=true" alt="PNG quantifié par le plugin" width="480" /> |
+| 2,416,557 octets, truecolor | 724,168 octets, palette de 256 couleurs |
+
+Le fichier perd `1,692,389` octets, soit `70.03%`. Le plugin rapporte une qualité obtenue de `69` et une erreur de `9.832701580618945`; le SSIM des pixels décodés vaut `0.860355` et le PSNR `33.5517 dB`.
+
+À 100%, un léger grain de tramage apparaît dans le ciel lisse et la végétation floue, et quelques textures peu contrastées fusionnent. Les contours, la peau des agrumes, l'émail, le lin et le bois restent nets. Il s'agit d'un exemple réel, pas d'un taux garanti pour toute image.
+
 ******
 
 ### Contrat du plugin
