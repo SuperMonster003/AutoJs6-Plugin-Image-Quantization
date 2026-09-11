@@ -63,3 +63,6 @@ target_link_libraries(
     ${ANDROID_ZLIB_LIBRARY}
     ${ANDROID_LOG_LIBRARY}
 )
+
+# Explicit for every ABI, including when a toolchain default changes.
+target_link_options(pngquant_bridge PRIVATE -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384)

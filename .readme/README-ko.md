@@ -81,7 +81,7 @@ variant=2.17.0
 contractVersion=1
 requiredHostVersionCode=5239
 nativeLibrary=libpngquant_bridge.so
-androidNdk=26.1.10909125
+androidNdk=28.2.13676358
 stl=c++_static
 runtimeProbe=libimagequant=2.17.0;libpng=1.6.49;nativeAbi=1;stl=c++_static
 discovery=org.autojs.plugin.INFO|org.autojs.plugin.IMAGE_QUANT
@@ -136,6 +136,12 @@ x86_64
 ### 릴리스 기록
 
 ******
+
+# v1.0.1
+
+###### 2026/09/11
+
+* `개선` 64비트 네이티브 라이브러리의 16 KB 페이지 정렬을 빌드 시 검증, manifest 계약 검사 및 JSON 보고서 지원
 
 # v1.0.0
 
@@ -192,3 +198,6 @@ app/src/main/assets/doc/CHANGELOG-*.md
 - [AutoJs6](https://docs.autojs6.com/)
 - [libimagequant 2.17.0](https://github.com/ImageOptim/libimagequant/tree/2.17.0)
 - [libpng 1.6.49](https://github.com/pnggroup/libpng/tree/v1.6.49)
+
+
+[16 KB page alignment and build verification](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/16kb.md)

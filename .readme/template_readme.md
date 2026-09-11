@@ -167,3 +167,6 @@ app/src/main/assets/doc/CHANGELOG-*.md
 - [AutoJs6]({{ autojs6_docs_url }})
 - [libimagequant 2.17.0]({{ libimagequant_source_url }})
 - [libpng 1.6.49]({{ libpng_source_url }})
+
+
+[16 KB page alignment and build verification](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/16kb.md)

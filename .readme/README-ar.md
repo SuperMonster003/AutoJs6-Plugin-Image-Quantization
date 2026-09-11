@@ -81,7 +81,7 @@ variant=2.17.0
 contractVersion=1
 requiredHostVersionCode=5239
 nativeLibrary=libpngquant_bridge.so
-androidNdk=26.1.10909125
+androidNdk=28.2.13676358
 stl=c++_static
 runtimeProbe=libimagequant=2.17.0;libpng=1.6.49;nativeAbi=1;stl=c++_static
 discovery=org.autojs.plugin.INFO|org.autojs.plugin.IMAGE_QUANT
@@ -136,6 +136,12 @@ x86_64
 ### سجل الإصدارات
 
 ******
+
+# v1.0.1
+
+###### 2026/09/11
+
+* `تحسين` التحقق أثناء البناء من محاذاة صفحات 16 KB للمكتبات الأصلية ذات 64 بت, مع فحص عقد manifest وتقارير JSON
 
 # v1.0.0
 
@@ -192,3 +198,6 @@ app/src/main/assets/doc/CHANGELOG-*.md
 - [AutoJs6](https://docs.autojs6.com/)
 - [libimagequant 2.17.0](https://github.com/ImageOptim/libimagequant/tree/2.17.0)
 - [libpng 1.6.49](https://github.com/pnggroup/libpng/tree/v1.6.49)
+
+
+[16 KB page alignment and build verification](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/docs/16kb.md)

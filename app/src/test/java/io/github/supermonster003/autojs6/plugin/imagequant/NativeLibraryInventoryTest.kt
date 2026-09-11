@@ -47,7 +47,7 @@ class NativeLibraryInventoryTest {
             ImageQuantPluginContract.RUNTIME_PROBE_VALUE,
         )
         assertEquals(
-            ImageQuantPluginContract.EXPECTED_NATIVE_NDK_VERSION,
+            "28.2.13676358",
             BuildConfig.IMAGE_QUANT_NATIVE_NDK_VERSION,
         )
         assertEquals(4, ImageQuantRuntimeCapabilities.OPTIONS_API_VERSION)

@@ -14,6 +14,7 @@ plugins {
     id("org.autojs.build.signs")
     id("org.autojs.build.jvm-convention")
     id("com.android.application")
+    id("io.github.supermonster003.autojs6-native-alignment")
 }
 
 val globalApplicationId = "io.github.supermonster003.autojs6.plugin.imagequant"
@@ -21,8 +22,8 @@ val imageQuantContractVersion = 1
 val libimagequantVersion = "2.17.0"
 val libpngVersion = "1.6.49"
 val imageQuantNativeLibrary = "pngquant_bridge"
-val imageQuantNativeNdkVersion = "26.1.10909125"
-val imageQuantNativeNdkReleasePattern = Regex("r26b")
+val imageQuantNativeNdkVersion = "28.2.13676358"
+val imageQuantNativeNdkReleasePattern = Regex("r28c")
 val imageQuantNativeStl = "c++_static"
 val imageQuantNativeAbiVersion = 1
 val imageQuantOptionsApiVersion = 4
@@ -35,13 +36,13 @@ val requiredImageQuantLicenseAssetNames = setOf(
     "BUILD-SOURCE.md",
     "GPL-3.0.txt",
     "SOURCE-OFFER.md",
-    "android-ndk-r26b-llvm-NOTICE",
+    "android-ndk-r28c-llvm-NOTICE",
     "libimagequant-COPYRIGHT",
     "libpng-LICENSE",
 )
 val immutableLicenseAssetSha256 = mapOf(
     "GPL-3.0.txt" to "e1eb7b5b8c2897a86f87e5a54300d5761ffb2304d1c106cdbf5f73ecd9386735",
-    "android-ndk-r26b-llvm-NOTICE" to "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1",
+    "android-ndk-r28c-llvm-NOTICE" to "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1",
     "libimagequant-COPYRIGHT" to "e1eb7b5b8c2897a86f87e5a54300d5761ffb2304d1c106cdbf5f73ecd9386735",
     "libpng-LICENSE" to "8d0a6513b85553bf05ed1cd388d514abd7477f22563a9ea593298747786b5555",
 )
@@ -480,7 +481,7 @@ fun verifyImageQuantSourceAndLicenses() {
     if ("GNU GENERAL PUBLIC LICENSE" !in gpl || "Version 3, 29 June 2007" !in gpl) {
         throw GradleException("GPL-3.0.txt does not contain the complete GPLv3 notice")
     }
-    val llvmNotice = file("$imageQuantLicenseAssets/android-ndk-r26b-llvm-NOTICE").readText()
+    val llvmNotice = file("$imageQuantLicenseAssets/android-ndk-r28c-llvm-NOTICE").readText()
     if ("The LLVM Project is under the Apache License v2.0 with LLVM Exceptions" !in llvmNotice ||
         "LLVM Exceptions to the Apache 2.0 License" !in llvmNotice
     ) {

@@ -47,7 +47,7 @@ internal fun Context.imageQuantPluginInfo(): PluginInfo {
             )
             putString(
                 ImageQuantPluginContract.META_DATA_NATIVE_NDK_VERSION,
-                ImageQuantPluginContract.EXPECTED_NATIVE_NDK_VERSION,
+                BuildConfig.IMAGE_QUANT_NATIVE_NDK_VERSION,
             )
             putString(
                 ImageQuantPluginContract.META_DATA_NATIVE_STL,

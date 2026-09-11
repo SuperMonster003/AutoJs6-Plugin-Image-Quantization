@@ -139,7 +139,7 @@ jobs:
           ram-size: 2048M
           heap-size: 384M
           disk-size: 4G
-          ndk: 26.1.10909125
+          ndk: 28.2.13676358
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
             ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest \
