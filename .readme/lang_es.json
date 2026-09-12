@@ -1,11 +1,11 @@
 {
   "$name": "Español",
   "text_current_lowercase": "actual",
-  "text_plugin_synopsis": "Plugin de runtime nativo libimagequant 2.17.0 para AutoJs6",
+  "text_plugin_synopsis": "Runtime nativo de cuantización PNG para AutoJs6 que reduce los archivos PNG con libimagequant 2.17.0, el motor de pngquant",
   "h3_languages_with_ascii": "Idiomas (Languages)",
   "p_languages_all_supported_for_readme": "El README.md actual admite los siguientes idiomas",
-  "h3_introduction": "Introducción",
-  "p_introduction": "El plugin Image Quantization de AutoJs6 proporciona los runtimes nativos libimagequant 2.17.0 y libpng 1.6.49 para las solicitudes de cuantización de calidad PNG.",
+  "h3_introduction": "Qué es esto",
+  "p_introduction": "Image Quantization es un plugin de runtime nativo para AutoJs6. Integra libimagequant 2.17.0 (el motor de cuantización que hay detrás de pngquant) y libpng 1.6.49 en AutoJs6 para que los scripts puedan cuantizar imágenes PNG: reducir en gran medida el número de colores y el tamaño del archivo manteniendo un resultado visualmente casi sin pérdidas. El plugin no tiene interfaz propia. Una vez instalado y habilitado en el centro de plugins, AutoJs6 lo llama automáticamente cuando hace falta.",
   "h3_script_guide": "Ejemplo ejecutable y guía completa",
   "p_script_guide": "Coloca `input.png` junto al ejemplo para crear `output.quantized.png`. El script muestra los tamaños anterior y posterior, la calidad obtenida, el error de cuantización y el pico de memoria de trabajo adicional. La guía completa cubre la elección de ABI, todas las opciones, los campos de resultado y los códigos de error.",
   "text_runnable_example": "Script de AutoJs6 listo para ejecutar",
@@ -19,15 +19,64 @@
   "text_quantized_caption": "724,168 bytes, paleta de 256 colores",
   "p_effect_metrics": "El archivo reduce `1,692,389` bytes, un `70.03%`. El plugin informa calidad obtenida `69` y error `9.832701580618945`; el SSIM de píxeles decodificados es `0.860355` y el PSNR `33.5517 dB`.",
   "p_effect_visual": "Al 100%, se aprecia un grano de tramado leve en el cielo liso y la vegetación desenfocada, y se fusionan algunas texturas de poco contraste. Los bordes, la piel de los cítricos, el esmalte, el lino y la madera siguen claros. Es una muestra real, no una proporción garantizada para todas las imágenes.",
-  "h3_contract": "Contrato del plugin",
-  "p_contract": "ImageQuantPluginInfoService publica PluginInfo mediante IPluginInfoProvider. El host conserva el puente Java y carga el binario del plugin en su proceso solo después de superar las comprobaciones de compatibilidad y confianza.",
-  "h3_abis": "ABI",
-  "p_abis": "Los APK de una ABI informan de una sola ABI. El APK universal informa de las cuatro y se recomienda cuando APK Builder debe producir varias arquitecturas.",
+  "h3_highlights": "Puntos destacados",
+  "highlights": [
+    "Cuantización PNG: usa el mismo motor libimagequant 2.17.0 que pngquant para convertir PNG de color verdadero en PNG de paleta más pequeños, reduciendo a menudo el tamaño de forma notable.",
+    "Rendimiento nativo: el núcleo se ejecuta como código nativo C/C++ a través del NDK, por lo que es rápido y controla el uso de memoria.",
+    "Todas las arquitecturas: builds de una sola ABI para arm64-v8a, armeabi-v7a, x86 y x86_64, además de un build universal que contiene las cuatro.",
+    "Sin interfaz ni mantenimiento: el plugin no añade icono de inicio; basta con instalarlo y habilitarlo, y AutoJs6 lo descubre e invoca a demanda.",
+    "Abierto y conforme: incluye GPLv3, las licencias originales, la oferta de código fuente correspondiente y materiales de compilación reproducibles.",
+    "Reforzado: el puente JNI valida estrictamente los tamaños de entrada, el stride, los valores de retorno y los errores nativos, de modo que una entrada mal formada no puede tumbar el proceso del host."
+  ],
+  "h3_how_it_works": "Cómo funciona",
+  "p_how_it_works": "AutoJs6 (el host) encuentra este plugin mediante su mecanismo de descubrimiento y lee el PluginInfo que declara (versión del contrato, motor, arquitecturas admitidas, etc.). Antes de cada solicitud de cuantización, el host vuelve a comprobar que el plugin esté instalado, habilitado y sea compatible, y solo entonces carga la biblioteca nativa en el proceso del host para realizar la compresión. El host siempre conserva el puente Java, y solo se carga un binario que supera las comprobaciones de compatibilidad y confianza. Nota: si la biblioteca nativa ya estaba cargada en memoria y luego se actualiza, reinicia AutoJs6 para que el cambio surta efecto.",
+  "h3_usage": "Instalación y uso",
+  "usage_steps": [
+    "Descarga un APK desde la página Releases. Si no conoces la arquitectura de tu dispositivo, elige el build universal; para una descarga más pequeña, elige el build de una sola ABI de tu dispositivo (arm64-v8a sirve para la gran mayoría de los teléfonos modernos).",
+    "Instala el APK en tu dispositivo. El sistema puede pedirte permitir la instalación de aplicaciones de origen desconocido.",
+    "Abre AutoJs6, entra en el centro de plugins, busca Image Quantization y habilítalo.",
+    "Llama a la cuantización PNG desde tu script como describe la documentación de AutoJs6. El plugin no tiene interfaz independiente; el host lo orquesta todo.",
+    "Si actualizas el plugin con AutoJs6 ya en ejecución, reinicia AutoJs6 para que la nueva biblioteca nativa surta efecto."
+  ],
+  "h3_faq": "Preguntas frecuentes",
+  "faq": [
+    {
+      "question": "Qué hace realmente este plugin?",
+      "answer": "Aporta a AutoJs6 la cuantización PNG (compresión con pérdidas): convierte PNG de color verdadero en PNG de paleta y los reduce de forma notable manteniendo un resultado visualmente casi sin pérdidas, como la herramienta de línea de comandos pngquant."
+    },
+    {
+      "question": "Por qué no hay interfaz tras instalarlo?",
+      "answer": "Es intencionado. Este plugin es un componente de runtime puro, sin interfaz independiente; una vez instalado y habilitado en el centro de plugins, AutoJs6 lo llama automáticamente cuando un script lo necesita."
+    },
+    {
+      "question": "Qué APK debo descargar?",
+      "answer": "Ante la duda, elige universal (contiene las cuatro arquitecturas). Para una descarga más pequeña, elige el build de una sola ABI de tu dispositivo; la mayoría de los teléfonos modernos son arm64-v8a."
+    },
+    {
+      "question": "La actualización no surtió efecto. Qué hago?",
+      "answer": "Si AutoJs6 ya había cargado la biblioteca nativa en memoria antes de la actualización, reinicia AutoJs6 e inténtalo de nuevo."
+    },
+    {
+      "question": "Qué versión de AutoJs6 necesito?",
+      "answer": "Necesitas un AutoJs6 cuyo código de versión del host sea al menos 5239. El host no cargará este plugin en versiones más antiguas."
+    },
+    {
+      "question": "Qué permisos solicita y es seguro?",
+      "answer": "El plugin no tiene interfaz independiente y solo aporta la capacidad de cuantización nativa; el host lo carga solo después de superar las comprobaciones de compatibilidad y confianza. Instálalo únicamente desde una fuente de confianza (las Releases oficiales)."
+    }
+  ],
+  "h3_technical": "Detalles técnicos",
+  "p_technical_intro": "Los detalles siguientes son para usuarios avanzados e integradores; el uso normal no los necesita. El plugin publica PluginInfo mediante ImageQuantPluginInfoService a través de IPluginInfoProvider, y el host lo descubre y carga según este contrato:",
+  "p_contract": "El host conserva el puente Java y carga el binario nativo en su proceso solo después de superar las comprobaciones de compatibilidad y confianza.",
+  "h4_abis": "ABI admitidas (arquitecturas de dispositivo)",
+  "p_abis": "Los APK de una sola ABI informan de una; el APK universal informa de las cuatro. Cuando APK Builder debe producir varias arquitecturas, instala el build universal.",
+  "h4_runtime": "Comportamiento en ejecución",
+  "p_runtime": "El plugin no tiene interfaz independiente. Un host normal lo descubre cuando es necesario y vuelve a comprobar instalación, habilitación y versión en cada solicitud. Reinicia AutoJs6 tras sustituir un binario nativo ya cargado.",
   "h3_build": "Compilación y verificación",
   "p_build": "Compila ambas variantes, ejecuta las pruebas JVM y aplica las verificaciones de APK, ELF, JNI, metadatos y licencias",
   "p_publishable_release_verification": "La verificación de una versión publicable también requiere el archivo `sign.properties`, ignorado por Git",
-  "h3_runtime": "Comportamiento en ejecución",
-  "p_runtime": "El plugin no tiene interfaz independiente. Un host normal lo descubre cuando es necesario y vuelve a comprobar instalación, habilitación y versión en cada solicitud. Reinicia AutoJs6 tras sustituir un binario nativo ya cargado.",
+  "h3_roadmap": "Roadmap",
+  "p_roadmap": "La v1.0.0 ya entrega un runtime nativo de cuantización PNG estable. El enlace de abajo enumera direcciones opcionales futuras (API de scripting, parámetros ajustables, rendimiento, pruebas y más); el estado de las casillas refleja el avance real, y los elementos sin marcar no implican que estén en la versión actual. Consulta la lista completa:",
   "h3_release_history": "Historial de versiones",
   "h5_for_more_release_history": "Para ver más historial de versiones",
   "h3_license": "Licencia",

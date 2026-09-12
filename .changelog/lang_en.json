@@ -6,8 +6,9 @@
   "changelog_label_dependency": "Dependency",
   "$data": {
     "v1.0.1": {
-      "released_date": "2026/09/11",
+      "released_date": "2026/09/12",
       "improvement": [
+        "Organize feature highlights, installation steps, and common questions, and align localized in-app usage instructions",
         "Build verification of 16 KB page alignment for 64-bit native libraries, including manifest contract checks and JSON reports"
       ]
     },
@@ -16,18 +17,18 @@
       "feature": [
         "Adds resource-safe `OPTIONS_API_VERSION=4`: configurable 16000000-pixel and 256 MiB default additional-working-memory budgets fail with typed details before OOM, results report accounted peak memory, and explicit or host script-stop cancellation interrupts active native work",
         "Adds color-correct `OPTIONS_API_VERSION=3` input and output: common, hardware, and wide-gamut Bitmaps are normalized to sRGB; `preserveAlpha` controls tRNS or opaque output; and the new FileDescriptor entry streams PNG bytes without building a complete encoded byte array",
-        "Released the standalone libimagequant 2.17.0 and libpng 1.6.49 native runtime plugin for AutoJs6 with contract version 1 discovery",
-        "Added single-ABI APKs for arm64-v8a, armeabi-v7a, x86, and x86_64, plus a universal APK containing four self-contained libpngquant_bridge.so payloads built with c++_static, one for each ABI",
-        "Packaged localized metadata and complete GPLv3, upstream license, corresponding source offer, and reproducible build materials"
+        "First release: brings PNG quantization (lossy compression) to AutoJs6, bundling the same engine as pngquant, libimagequant 2.17.0, together with libpng 1.6.49, and discovered automatically by the host through contract version 1",
+        "Ships single-ABI builds for arm64-v8a, armeabi-v7a, x86, and x86_64, plus one universal build with all four architectures; when unsure of your device, just install the universal build (each single-ABI build carries the matching libpngquant_bridge.so, and the universal build bundles one self-contained c++_static library per ABI)",
+        "Includes localized documentation in every supported language, along with GPLv3 and upstream licenses, the corresponding source offer, and reproducible build materials"
       ],
       "fix": [
-        "Hardened the JNI bridge with stride-aware input rows, checked native return values and sizes, a C-only libpng longjmp boundary, and Java exception conversion"
+        "Hardened the JNI bridge: handles stride-aware image rows correctly, strictly checks native return values and sizes, confines libpng longjmp to a pure C boundary, and converts low-level errors into Java exceptions so malformed input cannot cause a crash"
       ],
       "improvement": [
         "Adds four-ABI JNI regression coverage, stable palette and pixel goldens, deterministic malformed-layout fuzzing, and clean-rebuild runtime ELF fingerprint verification against `BUILD-SOURCE.md`",
         "Adds a runnable PNG-to-PNG AutoJs6 example, bilingual parameter and install/troubleshooting guides, and a fingerprint-gated real output comparison with a 70.03% sample reduction verified across four ABIs",
-        "Added JVM and APK gates for contract metadata, ABI inventory, ELF architecture, NDK provenance, JNI exports, static dependencies, and license assets",
-        "Release APK filenames now include the version, ABI variant, and CRC32 digest"
+        "Added a full set of JVM and APK gates that verify contract metadata, ABI inventory, ELF architecture, NDK provenance, JNI exports, static dependencies, and license assets at packaging time, keeping every release compliant and trustworthy",
+        "Release APK filenames now include the version, ABI variant, and a CRC32 digest for quick verification when distributing"
       ]
     }
   }

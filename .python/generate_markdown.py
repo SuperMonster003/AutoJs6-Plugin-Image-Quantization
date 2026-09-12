@@ -135,6 +135,19 @@ def markdown_link(label, url):
     return f"[{label}]({url})"
 
 
+def bullet_list(items):
+    return "\n".join(f"- {item}" for item in items)
+
+
+def numbered_list(items):
+    return "\n".join(f"{index}. {item}" for index, item in enumerate(items, start=1))
+
+
+def faq_block(items):
+    blocks = [f"**{item['question']}**\n\n{item['answer']}" for item in items]
+    return "\n\n".join(blocks)
+
+
 def changelog_version_name() -> str:
     properties = {}
     for line in VERSION_PROPERTIES.read_text(encoding="utf-8").splitlines():
@@ -220,15 +233,16 @@ def validate_android_resources(languages):
     validate_android_resource_pair("en", languages, "values", "raw")
 
 
-def format_changelog_items(changelog, limit=None):
+def format_changelog_items(changelog, limit=None, heading_level=1):
     values = changelog["values"]
     data = changelog["data"]
+    heading = "#" * heading_level
     chunks = []
     for index, (version_name, item) in enumerate(data.items()):
         if limit is not None and index >= limit:
             break
         lines = [
-            f"# {version_name}",
+            f"{heading} {version_name}",
             "",
             f"###### {item['released_date']}",
             "",
@@ -257,9 +271,13 @@ def build_language_list(target_code, languages):
 def build_readme_values(code, languages, changelogs):
     content = dict(languages[code])
     content["placeholder_ul_languages_all_supported"] = build_language_list(code, languages)
+    content["placeholder_highlights"] = bullet_list(content["highlights"])
+    content["placeholder_usage_steps"] = numbered_list(content["usage_steps"])
+    content["placeholder_faq"] = faq_block(content["faq"])
     content["placeholder_latest_release_history"] = format_changelog_items(
         changelogs[code],
         limit=3,
+        heading_level=4,
     ).rstrip()
     content["placeholder_read_more_in_changelog_md"] = markdown_link(
         "CHANGELOG.md",

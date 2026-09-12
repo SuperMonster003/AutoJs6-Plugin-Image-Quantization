@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="plugin_description">适用于 AutoJs6 的 libimagequant 2.17.0 原生运行时插件</string>
+    <string name="plugin_description">为 AutoJs6 脚本提供 PNG 量化 (有损压缩) 能力的原生运行时插件, 内置 pngquant 同款引擎 libimagequant 2.17.0</string>
 </resources>

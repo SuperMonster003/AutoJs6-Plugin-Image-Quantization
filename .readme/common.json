@@ -15,6 +15,7 @@
   "plugin_engine": "imagequant",
   "plugin_variant": "2.17.0",
   "plugin_contract_version": "1",
+  "options_api_version": "1",
   "required_host_version_code": "5239",
   "native_library_name": "pngquant_bridge",
   "native_ndk_version": "28.2.13676358",

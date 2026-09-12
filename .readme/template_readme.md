@@ -7,6 +7,8 @@
     </picture>
   </p>
 
+  <h1>AutoJs6 Image Quantization</h1>
+
   <p>{{ text_plugin_synopsis }}</p>
 
   <p>
@@ -20,21 +22,13 @@
   </p>
 </div>
 
-******
-
 ### {{ h3_languages_with_ascii }}
-
-******
 
 {{ p_languages_all_supported_for_readme }}:
 
 {{ placeholder_ul_languages_all_supported }}
 
-******
-
 ### {{ h3_introduction }}
-
-******
 
 {{ p_introduction }}
 
@@ -58,11 +52,25 @@
 
 {{ p_effect_visual }}
 
-******
+### {{ h3_highlights }}
 
-### {{ h3_contract }}
+{{ placeholder_highlights }}
 
-******
+### {{ h3_how_it_works }}
+
+{{ p_how_it_works }}
+
+### {{ h3_usage }}
+
+{{ placeholder_usage_steps }}
+
+### {{ h3_faq }}
+
+{{ placeholder_faq }}
+
+### {{ h3_technical }}
+
+{{ p_technical_intro }}
 
 ```text
 applicationId={{ plugin_application_id }}
@@ -70,6 +78,7 @@ pluginId={{ plugin_id }}
 engine={{ plugin_engine }}
 variant={{ plugin_variant }}
 contractVersion={{ plugin_contract_version }}
+optionsApiVersion={{ options_api_version }}
 requiredHostVersionCode={{ required_host_version_code }}
 nativeLibrary=lib{{ native_library_name }}.so
 androidNdk={{ native_ndk_version }}
@@ -81,11 +90,7 @@ category=imagequant-runtime
 
 {{ p_contract }}
 
-******
-
-### {{ h3_abis }}
-
-******
+**{{ h4_abis }}**
 
 ```text
 {{ supported_abis }}
@@ -93,11 +98,11 @@ category=imagequant-runtime
 
 {{ p_abis }}
 
-******
+**{{ h4_runtime }}**
+
+{{ p_runtime }}
 
 ### {{ h3_build }}
-
-******
 
 {{ p_build }}:
 
@@ -111,19 +116,13 @@ category=imagequant-runtime
 .\gradlew.bat :app:verifyImageQuantPublishableApks
 ```
 
-******
+### {{ h3_roadmap }}
 
-### {{ h3_runtime }}
+{{ p_roadmap }}
 
-******
-
-{{ p_runtime }}
-
-******
+- [ROADMAP.md]({{ repo_url }}/blob/master/ROADMAP.md)
 
 ### {{ h3_release_history }}
-
-******
 
 {{ placeholder_latest_release_history }}
 
@@ -131,21 +130,13 @@ category=imagequant-runtime
 
 * {{ placeholder_read_more_in_changelog_md }}
 
-******
-
 ### {{ h3_license }}
-
-******
 
 {{ p_license }}
 
 {{ p_license_assets }}
 
-******
-
 ### {{ h3_resource_layout }}
-
-******
 
 ```text
 .readme/lang_*.json
@@ -158,11 +149,7 @@ app/src/main/assets/doc/CHANGELOG-*.md
 
 {{ p_resource_layout }}.
 
-******
-
 ### {{ h3_links }}
-
-******
 
 - [AutoJs6]({{ autojs6_docs_url }})
 - [libimagequant 2.17.0]({{ libimagequant_source_url }})

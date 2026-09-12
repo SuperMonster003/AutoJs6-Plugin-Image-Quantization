@@ -7,7 +7,9 @@
     </picture>
   </p>
 
-  <p>AutoJs6 用 libimagequant 2.17.0 ネイティブランタイムプラグイン</p>
+  <h1>AutoJs6 Image Quantization</h1>
+
+  <p>libimagequant 2.17.0 (pngquant のエンジン) で PNG を圧縮する AutoJs6 向けネイティブランタイムプラグイン</p>
 
   <p>
     <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/releases"><img alt="GitHub release (latest by date)" src="https://img.shields.io/github/v/release/SuperMonster003/AutoJs6-Plugin-Image-Quantization?label=Release"/></a>
@@ -20,11 +22,7 @@
   </p>
 </div>
 
-******
-
 ### 言語 (Languages)
-
-******
 
 現在の README.md は次の言語に対応しています:
 
@@ -39,13 +37,9 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/.readme/README-ar.md)
 
-******
+### これは何か
 
-### 概要
-
-******
-
-AutoJs6 Image Quantization プラグインは PNG 品質量子化要求に使用する libimagequant 2.17.0 と libpng 1.6.49 のネイティブランタイムを提供します.
+Image Quantization は AutoJs6 向けのネイティブランタイムプラグインです. pngquant の背後にある量子化エンジン libimagequant 2.17.0 と libpng 1.6.49 を AutoJs6 に同梱し, スクリプトから PNG 画像を量子化 (非可逆圧縮) できるようにします: 見た目はほぼ無劣化のまま, 色数とファイルサイズを大幅に削減します. プラグイン自体に画面はありません. インストールしてプラグインセンターで有効化すると, 必要に応じて AutoJs6 が自動的に呼び出します.
 
 ### 実行可能な例と完全ガイド
 
@@ -67,11 +61,56 @@ AutoJs6 Image Quantization プラグインは PNG 品質量子化要求に使用
 
 100% 表示では滑らかな空とぼけた植物に軽いディザ粒子が見え, 一部の低コントラストテクスチャが統合されます. 輪郭, オレンジの皮, 陶器の釉薬, リネン, 木目は明瞭です. これは実際の 1 サンプルであり, すべての画像に同じ比率を保証するものではありません.
 
-******
+### 主な特長
 
-### プラグイン契約
+- PNG 量子化: pngquant と同じ libimagequant 2.17.0 エンジンで, フルカラー PNG をより小さいパレット PNG に変換し, 多くの場合ファイルサイズを大きく削減します.
+- ネイティブ性能: 中核は NDK 経由の C/C++ ネイティブコードとして動作するため高速で, メモリ使用量も抑えられます.
+- 全アーキテクチャ対応: arm64-v8a, armeabi-v7a, x86, x86_64 の単一 ABI ビルドに加え, 4 種類すべてを含む universal ビルドを提供します.
+- 画面なし, 手間なし: ランチャーアイコンを追加しません. インストールして有効化するだけで, AutoJs6 が必要時に検出して呼び出します.
+- オープンで準拠: GPLv3, 上流ライセンス, 対応ソース提供, 再現可能なビルド資料を同梱します.
+- 堅牢化: JNI ブリッジは入力サイズ, stride, 戻り値, ネイティブエラーを厳密に検証するため, 不正な入力でホストプロセスが落ちることはありません.
 
-******
+### 仕組み
+
+AutoJs6 (ホスト) は検出機構でこのプラグインを見つけ, 公開された PluginInfo (契約バージョン, エンジン, 対応アーキテクチャなど) を読み取ります. 量子化要求ごとに, ホストはプラグインがインストール済み, 有効, かつバージョン互換であることを再確認し, 検査に合格して初めてネイティブライブラリをホストプロセスに読み込み圧縮を実行します. ホストは常に Java ブリッジを保持し, 互換性と信頼性の検査に合格したペイロードだけを読み込みます. 注意: ネイティブライブラリが既にメモリへ読み込まれた後で更新した場合は, 反映のため AutoJs6 を再起動してください.
+
+### インストールと使い方
+
+1. Releases ページから APK をダウンロードします. デバイスのアーキテクチャが分からない場合は universal ビルドを, ダウンロードを小さくしたい場合はデバイス向けの単一 ABI ビルドを選びます (arm64-v8a は現代のスマートフォンの大多数に適合します).
+2. APK をデバイスにインストールします. 提供元不明のアプリのインストール許可を求められる場合があります.
+3. AutoJs6 を開き, プラグインセンターで Image Quantization を見つけて有効化します.
+4. AutoJs6 のドキュメントに記載された方法で, スクリプトから PNG 量子化を呼び出します. プラグインに独立した画面はなく, ホストがすべてを制御します.
+5. AutoJs6 の実行中にプラグインを更新した場合は, 新しいネイティブライブラリを反映するため AutoJs6 を再起動してください.
+
+### よくある質問
+
+**このプラグインは実際に何をしますか?**
+
+AutoJs6 に PNG 量子化 (非可逆圧縮) を追加します: フルカラー PNG をパレット PNG に変換し, 見た目はほぼ無劣化のままサイズを大きく削減します. コマンドラインツール pngquant に相当します.
+
+**インストールしても画面が出ないのはなぜですか?**
+
+仕様です. これは画面を持たない純粋なランタイム部品で, インストールしてプラグインセンターで有効化すると, スクリプトが必要とするときに AutoJs6 が自動的に呼び出します.
+
+**どの APK をダウンロードすべきですか?**
+
+迷ったら universal を選びます (4 種類すべてを含みます). ダウンロードを小さくしたい場合はデバイス向けの単一 ABI ビルドを選びます. 現代のスマートフォンの多くは arm64-v8a です.
+
+**更新が反映されない場合はどうしますか?**
+
+更新前に AutoJs6 が既にネイティブライブラリをメモリへ読み込んでいた場合は, AutoJs6 を再起動してから試してください.
+
+**どのバージョンの AutoJs6 が必要ですか?**
+
+ホストのバージョンコードが 5239 以上の AutoJs6 が必要です. それより古い場合, ホストはこのプラグインを読み込みません.
+
+**どの権限を要求しますか, 安全ですか?**
+
+プラグインは独立した画面を持たず, ネイティブ量子化機能のみを提供します. ホストは互換性と信頼性の検査に合格した後にだけ読み込みます. 信頼できる提供元 (公式 Releases) からのみインストールしてください.
+
+### 技術仕様
+
+以下は上級ユーザーおよび組み込み開発者向けで, 通常の利用では不要です. プラグインは ImageQuantPluginInfoService から IPluginInfoProvider を通じて PluginInfo を公開し, ホストはこの契約に従って検出し読み込みます:
 
 ```text
 applicationId=io.github.supermonster003.autojs6.plugin.imagequant
@@ -79,6 +118,7 @@ pluginId=imagequant
 engine=imagequant
 variant=2.17.0
 contractVersion=1
+optionsApiVersion=1
 requiredHostVersionCode=5239
 nativeLibrary=libpngquant_bridge.so
 androidNdk=28.2.13676358
@@ -88,13 +128,9 @@ discovery=org.autojs.plugin.INFO|org.autojs.plugin.IMAGE_QUANT
 category=imagequant-runtime
 ```
 
-ImageQuantPluginInfoService は IPluginInfoProvider を通じて PluginInfo を公開します. ホストは Java ブリッジを保持し, 互換性と信頼性の検査に合格した場合だけプラグインをホストプロセスへ読み込みます.
+ホストは Java ブリッジを保持し, 互換性と信頼性の検査に合格した場合だけネイティブペイロードをホストプロセスへ読み込みます.
 
-******
-
-### ABI
-
-******
+**対応 ABI (デバイスアーキテクチャ)**
 
 ```text
 arm64-v8a
@@ -103,13 +139,13 @@ x86
 x86_64
 ```
 
-単一 ABI APK は 1 つの ABI を報告します. universal APK は 4 つすべてを報告し, APK Builder で複数アーキテクチャを生成する場合に推奨されます.
+単一 ABI APK は 1 つの ABI を報告し, universal APK は 4 つすべてを報告します. APK Builder で複数アーキテクチャを生成する必要がある場合は universal ビルドをインストールします.
 
-******
+**実行時動作**
+
+プラグインに単独のインターフェースはありません. 通常のホストは必要時に検出し, 各要求でインストール, 有効化, バージョンを再確認します. 読み込み済みのネイティブペイロードを交換した後は AutoJs6 を再起動してください.
 
 ### ビルドと検証
-
-******
 
 両方のバリアントをビルドし, JVM テストと APK, ELF, JNI, メタデータ, ライセンスの検査を実行します:
 
@@ -123,60 +159,47 @@ x86_64
 .\gradlew.bat :app:verifyImageQuantPublishableApks
 ```
 
-******
+### ロードマップ
 
-### 実行時動作
+v1.0.0 は既に安定した PNG 量子化ネイティブランタイムを提供します. 以下のリンクは今後の任意の方向性 (スクリプト API, 調整可能なパラメータ, 性能, テストなど) を示します. チェック状態は実際の進捗を表し, 未チェック項目が現在のリリースに含まれることを意味しません. 全一覧を参照:
 
-******
-
-プラグインに単独のインターフェースはありません. 通常のホストは必要時に検出し, 各要求でインストール, 有効化, バージョンを再確認します. 読み込み済みのネイティブペイロードを交換した後は AutoJs6 を再起動してください.
-
-******
+- [ROADMAP.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/ROADMAP.md)
 
 ### リリース履歴
 
-******
+#### v1.0.1
 
-# v1.0.1
+###### 2026/09/12
 
-###### 2026/09/11
-
+* `改善` 主な機能, インストール手順, よくある質問を整理し, アプリ内の多言語の使用ガイドを統一
 * `改善` 64 ビットのネイティブライブラリの 16 KB ページアラインメントをビルド時に検証, manifest 契約の検査と JSON レポートに対応
 
-# v1.0.0
+#### v1.0.0
 
 ###### 2026/08/31
 
 * `機能` リソース安全な `OPTIONS_API_VERSION=4` を追加: 既定の 16000000 ピクセルと 256 MiB 追加作業メモリ予算を設定可能にし, OOM 前に詳細付きの型付き例外を返します; 結果は計上済みピークメモリを報告し, 明示的なキャンセルまたはホストのスクリプト停止で実行中のネイティブ処理を中断します
 * `機能` 色を正しく扱う `OPTIONS_API_VERSION=3` の入出力を追加: 一般的な Bitmap, ハードウェア Bitmap, 広色域 Bitmap を sRGB に正規化し, `preserveAlpha` が tRNS または不透明出力を制御し, 新しい FileDescriptor エントリが完全なエンコード済みバイト配列を構築せず PNG をストリーム書き込みします
-* `機能` AutoJs6 向けの独立した libimagequant 2.17.0 と libpng 1.6.49 ネイティブランタイムプラグインを契約バージョン 1 の検出機能とともに公開
-* `機能` arm64-v8a, armeabi-v7a, x86, x86_64 用の単一 ABI APK と, ABI ごとに c++_static でビルドした自己完結 libpngquant_bridge.so を 1 つずつ含む universal APK を追加
-* `機能` ローカライズしたメタデータと完全な GPLv3, 上流ライセンス, 対応ソース提供, 再現可能ビルド資料を同梱
-* `修正` stride 対応入力行, 戻り値とサイズの検査, libpng longjmp の純 C 境界, Java 例外変換によって JNI ブリッジを強化
+* `機能` 初回リリース: AutoJs6 に PNG 量子化 (非可逆圧縮) をもたらします. pngquant と同じエンジン libimagequant 2.17.0 を libpng 1.6.49 とともに同梱し, 契約バージョン 1 によりホストが自動検出します
+* `機能` arm64-v8a, armeabi-v7a, x86, x86_64 の単一 ABI ビルドと, 4 種類すべてを含む universal ビルドを提供します. デバイスが分からない場合は universal ビルドを入れれば大丈夫です (各単一 ABI ビルドには対応する libpngquant_bridge.so を同梱し, universal ビルドは ABI ごとに c++_static でビルドした自己完結ライブラリを 1 つずつ含みます)
+* `機能` 対応するすべての言語のローカライズ済みドキュメントに加え, GPLv3 と上流ライセンス, 対応ソース提供, 再現可能なビルド資料を同梱します
+* `修正` JNI ブリッジを堅牢化: stride 対応の画像行を正しく処理し, ネイティブの戻り値とサイズを厳密に検査し, libpng の longjmp を純 C 境界に限定し, 低レベルエラーを Java 例外に変換して, 不正な入力でクラッシュしないようにしました
 * `改善` 4 ABI の JNI 回帰カバレッジ, 安定したパレットとピクセルのゴールデン, 不正レイアウトの決定的ファズテスト, `BUILD-SOURCE.md` と照合するクリーン再ビルド時のランタイム ELF フィンガープリント検証を追加しました
 * `改善` そのまま実行できる PNG から PNG への AutoJs6 サンプル, 日英のパラメータとインストール及びトラブルシューティングガイド, 4 ABI で検証した 70.03% 削減の実出力比較とフィンガープリントゲートを追加しました
-* `改善` 契約メタデータ, ABI, ELF アーキテクチャ, NDK 由来, JNI エクスポート, 静的依存関係, ライセンス資産の JVM と APK 検査を追加
-* `改善` Release APK のファイル名にバージョン, ABI バリアント, CRC32 ダイジェストを追加
+* `改善` パッケージ時に契約メタデータ, ABI 一覧, ELF アーキテクチャ, NDK 由来, JNI エクスポート, 静的依存関係, ライセンス資産を検証する JVM と APK の一連のゲートを追加し, すべてのリリースを準拠かつ信頼できる状態に保ちます
+* `改善` Release APK のファイル名にバージョン, ABI バリアント, CRC32 ダイジェストを付与し, 配布時に素早く照合できるようにしました
 
 ##### その他のリリース履歴
 
 * [CHANGELOG.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/app/src/main/assets/doc/CHANGELOG-ja.md)
 
-******
-
 ### ライセンス
-
-******
 
 ブリッジと libimagequant 配布物は GPLv3 以降で提供されます. libpng は上流ライセンスを維持します. 静的リンクされた LLVM C++ ランタイムには LLVM 例外付き Apache License 2.0 が適用されます.
 
 各 APK の `assets/licenses/imagequant/` には `GPL-3.0.txt`, `libimagequant-COPYRIGHT`, `libpng-LICENSE`, `android-ndk-r26b-llvm-NOTICE`, `SOURCE-OFFER.md`, `BUILD-SOURCE.md` が含まれます. 完全な対応ネイティブソースは `app/src/main/cpp/` にあります.
 
-******
-
 ### リソース構成
-
-******
 
 ```text
 .readme/lang_*.json
@@ -189,11 +212,7 @@ app/src/main/assets/doc/CHANGELOG-*.md
 
 `strings.xml` にはローカライズされたプラグイン説明が含まれます; `plugin_instruction.md` にはホスト側で表示される使用説明が含まれます. README と CHANGELOG は `.python/generate_markdown.py` により JSON ソースから生成され, 完全な CHANGELOG は `app/src/main/assets/doc/` に出力されます.
 
-******
-
 ### リンク
-
-******
 
 - [AutoJs6](https://docs.autojs6.com/)
 - [libimagequant 2.17.0](https://github.com/ImageOptim/libimagequant/tree/2.17.0)

@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="plugin_description">إضافة وقت تشغيل أصلية libimagequant 2.17.0 لتطبيق AutoJs6</string>
+    <string name="plugin_description">وقت تشغيل أصلي لتكميم PNG في AutoJs6 يصغر ملفات PNG باستخدام libimagequant 2.17.0, محرك pngquant</string>
 </resources>

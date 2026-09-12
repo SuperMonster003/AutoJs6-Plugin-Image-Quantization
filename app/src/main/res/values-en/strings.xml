@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="plugin_description">libimagequant 2.17.0 native runtime plugin for AutoJs6</string>
+    <string name="plugin_description">Native PNG quantization runtime for AutoJs6 that shrinks PNG files with libimagequant 2.17.0, the engine behind pngquant</string>
 </resources>

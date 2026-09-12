@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="plugin_description">AutoJs6용 libimagequant 2.17.0 네이티브 런타임 플러그인</string>
+    <string name="plugin_description">libimagequant 2.17.0 (pngquant 엔진) 으로 PNG를 압축하는 AutoJs6용 네이티브 런타임 플러그인</string>
 </resources>
