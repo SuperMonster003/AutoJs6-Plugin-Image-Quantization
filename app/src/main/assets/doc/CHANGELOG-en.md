@@ -6,10 +6,11 @@
 
 # v1.0.1
 
-###### 2026/09/12
+###### 2026/09/13
 
 * `Improvement` Organize feature highlights, installation steps, and common questions, and align localized in-app usage instructions
 * `Improvement` Build verification of 16 KB page alignment for 64-bit native libraries, including manifest contract checks and JSON reports
+* `Improvement` Validate release APK versions, signing and the complete variant set before creating download artifacts
 
 # v1.0.0
 

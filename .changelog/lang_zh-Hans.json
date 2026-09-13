@@ -6,10 +6,11 @@
   "changelog_label_dependency": "依赖",
   "$data": {
     "v1.0.1": {
-      "released_date": "2026/09/12",
+      "released_date": "2026/09/13",
       "improvement": [
         "整理功能说明, 安装步骤及常见问题, 并统一应用内多语言使用指引",
-        "构建阶段校验 64 位原生库的 16 KB 页大小对齐, 检查 manifest 契约并输出 JSON 报告"
+        "构建阶段校验 64 位原生库的 16 KB 页大小对齐, 检查 manifest 契约并输出 JSON 报告",
+        "发布下载文件生成前校验 APK 版本, 签名与完整变体集合"
       ]
     },
     "v1.0.0": {

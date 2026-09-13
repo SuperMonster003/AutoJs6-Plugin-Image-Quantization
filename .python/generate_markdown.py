@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import argparse
 import json
 import re
 import xml.etree.ElementTree as ElementTree
@@ -286,7 +287,15 @@ def build_readme_values(code, languages, changelogs):
     return content
 
 
+CHECK_ONLY = False
+DRIFT = []
+
+
 def write_text(path: Path, text: str):
+    if CHECK_ONLY:
+        if not path.is_file() or path.read_text(encoding="utf-8").replace("\r\n", "\n") != text:
+            DRIFT.append(str(path.relative_to(ROOT)))
+        return
     validate_symbols(text, path.relative_to(ROOT))
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="\n") as file:
@@ -320,6 +329,10 @@ def generate_changelogs(languages, changelogs):
 
 
 def main():
+    global CHECK_ONLY
+    parser = argparse.ArgumentParser(description="Generate localized documentation or verify it without writing")
+    parser.add_argument("--check", action="store_true", help="Check generated files without writing")
+    CHECK_ONLY = parser.parse_args().check
     if LANGUAGE_CODE_DEFAULT not in LANGUAGE_CODES:
         raise ValueError(f"Default language code {LANGUAGE_CODE_DEFAULT!r} is not in LANGUAGE_CODES")
     validate_source_layout()
@@ -327,6 +340,10 @@ def main():
     validate_android_resources(languages)
     generate_changelogs(languages, changelogs)
     generate_readmes(languages, changelogs)
+    if DRIFT:
+        raise SystemExit("Generated Markdown differs: " + ", ".join(DRIFT))
+    if CHECK_ONLY:
+        print("Generated Markdown is current")
 
 
 if __name__ == "__main__":
