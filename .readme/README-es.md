@@ -171,6 +171,7 @@ La v1.0.1 ya entrega un runtime nativo de cuantización PNG estable. El enlace d
 
 ###### 2026/09/13
 
+* `Corrección` Las fechas de versión mantienen un formato uniforme en inglés
 * `Mejora` Organizar las funciones destacadas, los pasos de instalación y las preguntas frecuentes, y unificar las instrucciones de uso traducidas dentro de la aplicación
 * `Mejora` Verificación de compilación de la alineación de páginas de 16 KB en bibliotecas nativas de 64 bits, con controles del contrato manifest e informes JSON
 * `Mejora` Validación de las versiones, firmas y variantes completas de los APK antes de crear los archivos de descarga

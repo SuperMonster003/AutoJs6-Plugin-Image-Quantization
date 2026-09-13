@@ -11,6 +11,9 @@
         "Organizar las funciones destacadas, los pasos de instalación y las preguntas frecuentes, y unificar las instrucciones de uso traducidas dentro de la aplicación",
         "Verificación de compilación de la alineación de páginas de 16 KB en bibliotecas nativas de 64 bits, con controles del contrato manifest e informes JSON",
         "Validación de las versiones, firmas y variantes completas de los APK antes de crear los archivos de descarga"
+      ],
+      "fix": [
+        "Las fechas de versión mantienen un formato uniforme en inglés"
       ]
     },
     "v1.0.0": {
