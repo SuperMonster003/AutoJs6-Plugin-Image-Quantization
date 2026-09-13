@@ -161,7 +161,7 @@ La vérification d'une version publiable exige également le fichier `sign.prope
 
 ### Roadmap
 
-La v1.0.0 fournit déjà un runtime natif de quantification PNG stable. Le lien ci-dessous liste des orientations optionnelles à venir (API de script, paramètres réglables, performance, tests, etc.); l'état des cases reflète l'avancement réel, et les éléments non cochés ne sont pas présumés présents dans la version actuelle. Voir la liste complète:
+La v1.0.1 fournit déjà un runtime natif de quantification PNG stable. Le lien ci-dessous liste des orientations optionnelles à venir (API de script, paramètres réglables, performance, tests, etc.); l'état des cases reflète l'avancement réel, et les éléments non cochés ne sont pas présumés présents dans la version actuelle. Voir la liste complète:
 
 - [ROADMAP.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/ROADMAP.md)
 
@@ -169,10 +169,11 @@ La v1.0.0 fournit déjà un runtime natif de quantification PNG stable. Le lien 
 
 #### v1.0.1
 
-###### 2026/09/12
+###### 2026/09/13
 
 * `Amélioration` Organiser les fonctions principales, les étapes d'installation et les questions fréquentes, et harmoniser les instructions d'utilisation traduites dans l'application
 * `Amélioration` Vérification à la compilation de l'alignement des pages de 16 KB des bibliothèques natives 64 bits, avec contrôle du contrat manifest et rapports JSON
+* `Amélioration` Validation des versions, signatures et variantes complètes des APK avant la création des fichiers à télécharger
 
 #### v1.0.0
 

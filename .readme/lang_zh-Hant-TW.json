@@ -76,7 +76,7 @@
   "p_build": "建置兩種變體, 執行 JVM 測試, 並套用 APK, ELF, JNI, 中繼資料和授權門檻",
   "p_publishable_release_verification": "可發布 Release APK 的驗證還要求設定未納入版本控制的 `sign.properties`",
   "h3_roadmap": "Roadmap (發展規劃)",
-  "p_roadmap": "目前 v1.0.0 已經交付穩定的 PNG 量化原生執行階段. 下面連結列出後續可選的增強方向 (腳本 API, 參數控制, 效能與測試等); 勾選狀態代表真實進度, 未勾選項不代表目前版本已支援. 完整清單見:",
+  "p_roadmap": "目前 v1.0.1 已經交付穩定的 PNG 量化原生執行階段. 下面連結列出後續可選的增強方向 (腳本 API, 參數控制, 效能與測試等); 勾選狀態代表真實進度, 未勾選項不代表目前版本已支援. 完整清單見:",
   "h3_release_history": "發行歷史",
   "h5_for_more_release_history": "更多發行歷史可參閱",
   "h3_license": "授權",

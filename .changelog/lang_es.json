@@ -6,10 +6,11 @@
   "changelog_label_dependency": "Dependencia",
   "$data": {
     "v1.0.1": {
-      "released_date": "2026/09/12",
+      "released_date": "2026/09/13",
       "improvement": [
         "Organizar las funciones destacadas, los pasos de instalación y las preguntas frecuentes, y unificar las instrucciones de uso traducidas dentro de la aplicación",
-        "Verificación de compilación de la alineación de páginas de 16 KB en bibliotecas nativas de 64 bits, con controles del contrato manifest e informes JSON"
+        "Verificación de compilación de la alineación de páginas de 16 KB en bibliotecas nativas de 64 bits, con controles del contrato manifest e informes JSON",
+        "Validación de las versiones, firmas y variantes completas de los APK antes de crear los archivos de descarga"
       ]
     },
     "v1.0.0": {
