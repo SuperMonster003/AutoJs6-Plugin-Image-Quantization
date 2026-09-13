@@ -4,14 +4,19 @@
 
 ******
 
-# v1.0.1
+# v1.0.2
 
 ###### 2026/09/13
 
 * `Correctif` Les dates de version utilisent un format anglais uniforme
+* `Amélioration` Validation des versions, signatures et variantes complètes des APK avant la création des fichiers à télécharger
+
+# v1.0.1
+
+###### 2026/09/13
+
 * `Amélioration` Organiser les fonctions principales, les étapes d'installation et les questions fréquentes, et harmoniser les instructions d'utilisation traduites dans l'application
 * `Amélioration` Vérification à la compilation de l'alignement des pages de 16 KB des bibliothèques natives 64 bits, avec contrôle du contrat manifest et rapports JSON
-* `Amélioration` Validation des versions, signatures et variantes complètes des APK avant la création des fichiers à télécharger
 
 # v1.0.0
 
