@@ -12,7 +12,7 @@
   "text_full_guide": "Complete PNG quantization guide",
   "guide_path": "docs/PNG_QUANTIZATION_GUIDE.en.md",
   "h3_effect_comparison": "Output comparison",
-  "p_effect_intro": "This 1536x1024 sample was processed through the plugin's real x86_64 JNI path with 256 colors, speed 4, best-effort quality bounds, and 1.0 dithering. x86_64 locks the displayed file byte for byte; the four-ABI gate also verifies indexed structure, compression ratio, and decoded RGB error.",
+  "p_effect_intro": "This 1536x1024 sample was processed through the plugin's real x86_64 JNI path with 256 colors, speed 4, best-effort quality bounds, and 1.0 dithering. On x86_64, the test locks decoded ARGB pixels and quality metrics while allowing Android system zlib compression bytes to vary; the four-ABI gate also verifies indexed structure, compression ratio, and decoded RGB error.",
   "text_original_png": "Original truecolor PNG",
   "text_quantized_png": "Plugin-quantized PNG",
   "text_original_caption": "2,416,557 bytes, truecolor",

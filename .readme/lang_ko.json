@@ -12,7 +12,7 @@
   "text_full_guide": "PNG 양자화 전체 가이드 (영어)",
   "guide_path": "docs/PNG_QUANTIZATION_GUIDE.en.md",
   "h3_effect_comparison": "출력 비교",
-  "p_effect_intro": "이 1536x1024 샘플은 플러그인의 실제 x86_64 JNI 경로에서 256색, speed 4, 최선 노력 품질 범위와 1.0 디더링으로 처리했습니다. x86_64는 표시 파일을 바이트 단위로 고정하며 4 ABI 게이트는 인덱스 구조, 압축률 및 디코딩 RGB 오차도 검증합니다.",
+  "p_effect_intro": "이 1536x1024 샘플은 플러그인의 실제 x86_64 JNI 경로에서 256색, speed 4, 최선 노력 품질 범위와 1.0 디더링으로 처리했습니다. x86_64 테스트는 디코딩된 ARGB 픽셀과 품질 지표의 일치를 요구하며 Android 시스템 zlib의 압축 바이트 차이는 허용합니다. 4 ABI 게이트는 인덱스 구조, 압축률 및 디코딩 RGB 오차도 검증합니다.",
   "text_original_png": "원본 truecolor PNG",
   "text_quantized_png": "플러그인 양자화 PNG",
   "text_original_caption": "2,416,557바이트, truecolor",

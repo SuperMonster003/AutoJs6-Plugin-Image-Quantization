@@ -12,7 +12,7 @@
   "text_full_guide": "PNG 量化完整指南 (簡體中文)",
   "guide_path": "docs/PNG_QUANTIZATION_GUIDE.zh-Hans.md",
   "h3_effect_comparison": "效果比較",
-  "p_effect_intro": "以下是實際透過外掛 x86_64 JNI 路徑處理的 1536x1024 範例. 輸出使用 256 色, speed 4, 盡力而為品質區間和 1.0 抖動. x86_64 逐位元組鎖定展示檔案; 四 ABI 門禁同時驗證索引結構, 壓縮率及解碼後 RGB 誤差.",
+  "p_effect_intro": "以下是實際透過外掛 x86_64 JNI 路徑處理的 1536x1024 範例. 輸出使用 256 色, speed 4, 盡力而為品質區間和 1.0 抖動. x86_64 鎖定解碼後的 ARGB 像素和品質指標, 允許 Android 系統 zlib 的壓縮位元組變化; 四 ABI 門禁同時驗證索引結構, 壓縮率及解碼後 RGB 誤差.",
   "text_original_png": "原始全彩 PNG",
   "text_quantized_png": "外掛量化 PNG",
   "text_original_caption": "2,416,557 位元組, 全彩",

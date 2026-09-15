@@ -50,7 +50,7 @@ Put `input.png` beside the example to create `output.quantized.png`. The script 
 
 ### Output comparison
 
-This 1536x1024 sample was processed through the plugin's real x86_64 JNI path with 256 colors, speed 4, best-effort quality bounds, and 1.0 dithering. x86_64 locks the displayed file byte for byte; the four-ABI gate also verifies indexed structure, compression ratio, and decoded RGB error.
+This 1536x1024 sample was processed through the plugin's real x86_64 JNI path with 256 colors, speed 4, best-effort quality bounds, and 1.0 dithering. On x86_64, the test locks decoded ARGB pixels and quality metrics while allowing Android system zlib compression bytes to vary; the four-ABI gate also verifies indexed structure, compression ratio, and decoded RGB error.
 
 | Original truecolor PNG | Plugin-quantized PNG |
 | --- | --- |
