@@ -50,7 +50,7 @@ Placez `input.png` à côté de l'exemple pour créer `output.quantized.png`. Le
 
 ### Comparaison du résultat
 
-Cet exemple 1536x1024 a été traité par le véritable chemin JNI x86_64 du plugin avec 256 couleurs, speed 4, des limites de qualité best effort et un tramage de 1.0. x86_64 verrouille le fichier affiché octet par octet; la porte quatre ABI vérifie aussi la structure indexée, le taux de compression et l'erreur RGB décodée.
+Cet exemple 1536x1024 a été traité par le véritable chemin JNI x86_64 du plugin avec 256 couleurs, speed 4, des limites de qualité best effort et un tramage de 1.0. Sur x86_64, le test exige les mêmes pixels ARGB décodés et mesures de qualité tout en autorisant des variations des octets compressés par zlib du système Android; la porte quatre ABI vérifie aussi la structure indexée, le taux de compression et l'erreur RGB décodée.
 
 | PNG truecolor original | PNG quantifié par le plugin |
 | --- | --- |
