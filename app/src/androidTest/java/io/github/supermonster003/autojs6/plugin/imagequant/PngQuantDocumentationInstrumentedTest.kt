@@ -1,5 +1,6 @@
 package io.github.supermonster003.autojs6.plugin.imagequant
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -7,10 +8,13 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.autojs.autojs.runtime.api.PngQuantBridge
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import kotlin.math.abs
 
@@ -60,6 +64,10 @@ class PngQuantDocumentationInstrumentedTest {
             val meanAbsoluteRgbError = try {
                 assertEquals(bitmap.width, outputBitmap.width)
                 assertEquals(bitmap.height, outputBitmap.height)
+                if (actualAbi == DOCUMENTED_ABI) {
+                    // The encoder links Android's libz, so lossless deflate bytes may vary by OS.
+                    assertGoldenPixels(expectedBytes, outputBitmap)
+                }
                 bitmap.meanAbsoluteRgbError(outputBitmap)
             } finally {
                 outputBitmap.recycle()
@@ -74,7 +82,6 @@ class PngQuantDocumentationInstrumentedTest {
                     "sha256=${result.bytes.sha256()}",
             )
             if (actualAbi == DOCUMENTED_ABI) {
-                assertArrayEquals(expectedBytes, result.bytes)
                 assertEquals(DOCUMENTED_QUALITY, result.quality)
                 assertEquals(DOCUMENTED_ERROR, result.quantizationError, 0.0)
             }
@@ -82,6 +89,69 @@ class PngQuantDocumentationInstrumentedTest {
             bitmap.recycle()
         }
     }
+
+    @Test
+    fun pixelGoldenAcceptsLosslessPngReencoding() {
+        val expectedBytes = InstrumentationRegistry.getInstrumentation().context.assets
+            .open(QUANTIZED_ASSET).use { it.readBytes() }
+        withBitmap(requireNotNull(BitmapFactory.decodeByteArray(expectedBytes, 0, expectedBytes.size))) { expected ->
+            val reencoded = expected.pngBytes()
+            assertFalse("The reencoded fixture must exercise different PNG bytes", expectedBytes.contentEquals(reencoded))
+            withBitmap(requireNotNull(BitmapFactory.decodeByteArray(reencoded, 0, reencoded.size))) { actual ->
+                assertGoldenPixels(expectedBytes, actual)
+            }
+        }
+    }
+
+    @Test
+    fun pixelGoldenRejectsColorAlphaAndDimensionChanges() {
+        withBitmap(Bitmap.createBitmap(2, 3, Bitmap.Config.ARGB_8888)) { expected ->
+            expected.eraseColor(0xff000000.toInt())
+            val expectedBytes = expected.pngBytes()
+            // Change one channel of one pixel; even a one-level difference must fail.
+            // Black keeps the alpha-only case free from premultiplication rounding in RGB.
+            listOf(0xff010000, 0xff000100, 0xff000001, 0xfe000000).forEach { changedColor ->
+                withBitmap(requireNotNull(expected.copy(Bitmap.Config.ARGB_8888, true))) { actual ->
+                    actual.setPixel(1, 2, changedColor.toInt())
+                    assertThrows(AssertionError::class.java) { assertGoldenPixels(expectedBytes, actual) }
+                }
+            }
+            listOf(3 to 2, 2 to 4).forEach { (width, height) ->
+                withBitmap(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)) { actual ->
+                    actual.eraseColor(0xff000000.toInt())
+                    assertThrows(AssertionError::class.java) { assertGoldenPixels(expectedBytes, actual) }
+                }
+            }
+        }
+    }
+
+    private fun assertGoldenPixels(expectedBytes: ByteArray, actual: Bitmap) {
+        val expected = BitmapFactory.decodeByteArray(expectedBytes, 0, expectedBytes.size)
+        assertNotNull("Unable to decode golden PNG", expected)
+        withBitmap(expected) {
+            assertEquals("Golden PNG width", it.width, actual.width)
+            assertEquals("Golden PNG height", it.height, actual.height)
+            val expectedRow = IntArray(it.width)
+            val actualRow = IntArray(actual.width)
+            for (y in 0 until it.height) {
+                it.getPixels(expectedRow, 0, it.width, 0, y, it.width, 1)
+                actual.getPixels(actualRow, 0, actual.width, 0, y, actual.width, 1)
+                assertArrayEquals("Golden PNG ARGB pixels at row $y", expectedRow, actualRow)
+            }
+        }
+    }
+
+    private fun Bitmap.pngBytes(): ByteArray = ByteArrayOutputStream().use {
+        assertTrue("Unable to encode PNG fixture", compress(Bitmap.CompressFormat.PNG, 100, it))
+        it.toByteArray()
+    }
+
+    private inline fun <T> withBitmap(bitmap: Bitmap, block: (Bitmap) -> T): T =
+        try {
+            block(bitmap)
+        } finally {
+            bitmap.recycle()
+        }
 
     private fun ByteArray.sha256(): String = MessageDigest.getInstance("SHA-256")
         .digest(this)
@@ -93,7 +163,7 @@ class PngQuantDocumentationInstrumentedTest {
             ((this[offset + 2].toInt() and 0xff) shl 8) or
             (this[offset + 3].toInt() and 0xff)
 
-    private fun android.graphics.Bitmap.meanAbsoluteRgbError(other: android.graphics.Bitmap): Double {
+    private fun Bitmap.meanAbsoluteRgbError(other: Bitmap): Double {
         val sourcePixels = IntArray(width * height)
         val outputPixels = IntArray(width * height)
         getPixels(sourcePixels, 0, width, 0, 0, width, height)
