@@ -167,6 +167,12 @@ La v1.0.1 fournit déjà un runtime natif de quantification PNG stable. Le lien 
 
 ### Historique des versions
 
+#### v1.0.4
+
+###### 2026/10/04
+
+* `Amélioration` Les icônes du centre de plugins utilisent les tailles, positions, images claires et sombres et fonds circulaires réglés dans Icon Studio, avec les sources et paramètres permettant de les reproduire
+
 #### v1.0.3
 
 ###### 2026/09/19
@@ -180,13 +186,6 @@ La v1.0.1 fournit déjà un runtime natif de quantification PNG stable. Le lien 
 
 * `Correctif` Les dates de version utilisent un format anglais uniforme
 * `Amélioration` Validation des versions, signatures et variantes complètes des APK avant la création des fichiers à télécharger
-
-#### v1.0.1
-
-###### 2026/09/13
-
-* `Amélioration` Organiser les fonctions principales, les étapes d'installation et les questions fréquentes, et harmoniser les instructions d'utilisation traduites dans l'application
-* `Amélioration` Vérification à la compilation de l'alignement des pages de 16 KB des bibliothèques natives 64 bits, avec contrôle du contrat manifest et rapports JSON
 
 ##### Pour plus d'historique des versions
 
