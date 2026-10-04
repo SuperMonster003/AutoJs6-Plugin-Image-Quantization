@@ -167,6 +167,12 @@ La v1.0.1 ya entrega un runtime nativo de cuantización PNG estable. El enlace d
 
 ### Historial de versiones
 
+#### v1.0.4
+
+###### 2026/10/04
+
+* `Mejora` Los iconos del centro de plugins usan los tamaños, posiciones, imágenes claras y oscuras y fondos circulares ajustados en Icon Studio, conservando fuentes y parámetros reproducibles
+
 #### v1.0.3
 
 ###### 2026/09/19
@@ -180,13 +186,6 @@ La v1.0.1 ya entrega un runtime nativo de cuantización PNG estable. El enlace d
 
 * `Corrección` Las fechas de versión mantienen un formato uniforme en inglés
 * `Mejora` Validación de las versiones, firmas y variantes completas de los APK antes de crear los archivos de descarga
-
-#### v1.0.1
-
-###### 2026/09/13
-
-* `Mejora` Organizar las funciones destacadas, los pasos de instalación y las preguntas frecuentes, y unificar las instrucciones de uso traducidas dentro de la aplicación
-* `Mejora` Verificación de compilación de la alineación de páginas de 16 KB en bibliotecas nativas de 64 bits, con controles del contrato manifest e informes JSON
 
 ##### Para ver más historial de versiones
 
