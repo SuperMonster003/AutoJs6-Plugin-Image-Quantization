@@ -31,6 +31,8 @@ val imageQuantNativeApiLevel = 24
 val requiredHostVersionCode = 5239L
 val supportedAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 val imageQuantApiAarSha256 = "4d3994faa5e04653ccdb6b3ff1c0180aeb772087c408b775e422a80afcde7175"
+// AutoJs6 plugin tool contract v1 (MCP Server roadmap P12), pinned in libs/plugin-tool-api.lock.json as well.
+val pluginToolApiAarSha256 = "1d13ea2fde0d94458199308cafaeac32ca955d7ae413281460d070df658c9821"
 val imageQuantLicenseAssets = file("$projectDir/src/main/assets/licenses/imagequant")
 val requiredImageQuantLicenseAssetNames = setOf(
     "BUILD-SOURCE.md",
@@ -685,6 +687,10 @@ fun verifyImageQuantVariantApks(variantName: String, apkDirectory: File, sdkDire
     if (apiHash != imageQuantApiAarSha256) {
         throw GradleException("Image Quantization API AAR fingerprint mismatch: $apiHash")
     }
+    val toolApiHash = file("$rootDir/libs/plugin-tool-api.aar").readBytes().sha256Hex()
+    if (toolApiHash != pluginToolApiAarSha256) {
+        throw GradleException("Plugin tool API AAR fingerprint mismatch: $toolApiHash")
+    }
     val apkFiles = mutableListOf<File>()
     collectApkFiles(apkDirectory, apkFiles)
     apkFiles.sortBy(File::getName)
@@ -884,6 +890,7 @@ androidComponents {
 dependencies {
     implementation(files("$rootDir/libs/common-plugin-api.aar"))
     implementation(files("$rootDir/libs/imagequant-api.aar"))
+    implementation(files("$rootDir/libs/plugin-tool-api.aar"))
     testImplementation(libs.junit)
     androidTestImplementation(libs.test.ext.junit)
     androidTestImplementation(libs.test.runner)

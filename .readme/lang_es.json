@@ -25,6 +25,7 @@
     "Rendimiento nativo: el núcleo se ejecuta como código nativo C/C++ a través del NDK, por lo que es rápido y controla el uso de memoria.",
     "Todas las arquitecturas: builds de una sola ABI para arm64-v8a, armeabi-v7a, x86 y x86_64, además de un build universal que contiene las cuatro.",
     "Sin interfaz ni mantenimiento: el plugin no añade icono de inicio; basta con instalarlo y habilitarlo, y AutoJs6 lo descubre e invoca a demanda.",
+    "Herramienta de plugin: desde AutoJs6 6.8.0, MCP, Agent y la API de scripts plugins.tools pueden llamar a imagequant_quantize para cuantizar una imagen o la pantalla en un PNG del directorio de trabajo; se ejecuta en el propio proceso del plugin con las opciones de images.quantize.",
     "Abierto y conforme: incluye GPLv3, las licencias originales, la oferta de código fuente correspondiente y materiales de compilación reproducibles.",
     "Reforzado: el puente JNI valida estrictamente los tamaños de entrada, el stride, los valores de retorno y los errores nativos, de modo que una entrada mal formada no puede tumbar el proceso del host."
   ],

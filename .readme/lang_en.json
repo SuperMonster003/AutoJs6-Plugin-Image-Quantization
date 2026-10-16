@@ -25,6 +25,7 @@
     "Native performance: the core runs as native C/C++ code through the NDK, so it is fast and keeps memory usage in check.",
     "Every architecture: single-ABI builds for arm64-v8a, armeabi-v7a, x86, and x86_64, plus one universal build that contains all four.",
     "No UI, no upkeep: the plugin adds no launcher entry; just install and enable it, and AutoJs6 discovers and invokes it on demand.",
+    "Plugin tool: from AutoJs6 6.8.0, MCP, Agent, and the script API plugins.tools can call imagequant_quantize to quantize an image or the screen into a PNG in the working directory; it runs in the plugin's own process with the options of images.quantize.",
     "Open and compliant: ships with GPLv3, the upstream licenses, the corresponding source offer, and reproducible build materials.",
     "Hardened: the JNI bridge strictly validates input sizes, stride, return values, and native errors, so malformed input cannot take down the host process."
   ],

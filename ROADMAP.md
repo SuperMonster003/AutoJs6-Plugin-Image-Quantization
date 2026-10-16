@@ -2,7 +2,7 @@
 
 本文档是插件从 "可用的 PNG 量化原生运行时" 走向 "可精细控制, 可验证, 易集成" 的执行清单. 每一项只有在代码, 测试和可验证的验收条件同时完成后才可勾选.
 
-关联记录 (2026-10-15): MCP Server 插件路线图 (`D:/idea-projects/AutoJs6-Plugin-MCP-Server/ROADMAP.md`) 的 P12 选定本插件为插件自描述工具契约的首批试点. 本插件目前没有自己的服务进程 (量化由宿主经 `PngQuantBridge` 加载进宿主进程运行), 因此需要先新增一个在插件进程运行的工具服务, 再声明量化工具 (输入图片, 输出 PNG 由宿主写入工作目录), 用于验证二进制输出; 宿主进程内现有的加载路径与脚本 API 保持不变 (决策 D36 / D41). 契约尚在设计, 届时在本路线图另立条目.
+关联记录 (2026-10-15): MCP Server 插件路线图 (`D:/idea-projects/AutoJs6-Plugin-MCP-Server/ROADMAP.md`) 的 P12 选定本插件为插件自描述工具契约的首批试点. 本插件目前没有自己的服务进程 (量化由宿主经 `PngQuantBridge` 加载进宿主进程运行), 因此需要先新增一个在插件进程运行的工具服务, 再声明量化工具 (输入图片, 输出 PNG 由宿主写入工作目录), 用于验证二进制输出; 宿主进程内现有的加载路径与脚本 API 保持不变 (决策 D36 / D41). 已于 2026-10-16 在 M7 落地 (版本 1.1.0).
 
 ## 状态与边界
 
@@ -104,3 +104,13 @@ M1 的显式 `quality` 同时充当质量下限与上限. M2 保留该严格快�
 效果样例为 1536x1024 真彩色 sRGB PNG, 经插件 x86_64 JNI 路径以 256 色, speed 4 和 1.0 抖动处理后从 2416557 字节降至 724168 字节, 减少 70.03%; 实际质量为 69, 量化误差为 9.832701580618945, 解码像素 SSIM 为 0.860355, PSNR 为 33.5517 dB. x86_64 仪器测试逐字节锁定展示输出; 四 ABI 流水线还统一校验索引 PNG 结构, 至少 65% 的体积下降, 指标范围及解码后平均 RGB 误差. Gradle 文档门禁另行锁定两张图片的尺寸, 色型, 字节数, SHA-256, 示例参数与全部 README 引用.
 
 验收条件: 新用户可仅凭文档完成安装, 调用与调参, 并能自行排查常见问题.
+
+## M7: 插件工具 imagequant_quantize (MCP Server P12 试点, 2026-10-16)
+
+关联 MCP Server 路线图 P12 的决策 D36 / D41 (插件进程内的工具服务, 宿主进程内的加载路径与脚本 API 不变), D51 (JNI 复用宿主类名: `PngQuantBridge` 镜像类从 androidTest 移入主源码并加 keep 规则, `.so`, GPL 对应源码与 `BUILD-SOURCE.md` 指纹均不变) 与 D52 (选项与默认值同 `images.quantize`, 像素与内存上限固定为 1600 万像素 / 256 MiB).
+
+- [x] (插件) `.tool.ImageQuantToolService` (动作 `org.autojs.plugin.TOOL_PROVIDER`, 受 `org.autojs.permission.PLUGIN` 保护, 运行在 `:tool` 进程); PluginInfo 能力声明契约版本 1. 工具目录短名 `imagequant`, 工具 `quantize`: `image` (图片特殊类型), `quality` / `minQuality` / `maxQuality`, `maxColors`, `speed`, `ditheringLevel`, `posterizeBits`, `preserveAlpha`; 风险 `write` (PNG 由宿主写入工作目录), 超时 60 s, 并发 1, 二进制输出 `png` (`image/png`).
+- [x] (插件) 先按 IHDR 尺寸检查像素上限再解码; 量化经 `nativeQuantizeToFileDescriptorWithResourceControls` 写入临时文件, 调用方需要输出时以只读描述符交回; 超过 8 MiB 的输入或输出报 `LIMIT_EXCEEDED`, 质量不达标报 `FAILED` (`QUALITY_TOO_LOW`), 取消经 `CancellationToken` 中止.
+- [x] (插件) 契约 AAR `libs/plugin-tool-api.aar` 与 `libs/plugin-tool-api.lock.json`, APK 门禁固定其 SHA-256, JVM 测试核对锁文件.
+- [x] (验证) JVM `ImageQuantToolCatalogTest` 3 项; G8441 (arm64, Android 9) instrumentation 20/20 (新增 `ImageQuantToolServiceTest` 5 项: 发现, 能力, 目录与 PNG 输出 (16 色调色板), 不要输出时只报体积, 质量下限与像素上限, 取消, 拒绝); 宿主 `ImageQuantPluginToolRoundTripTest` 2 项 (脚本 API 的路径与 ImageWrapper 输入, MCP 会话需要 `files.write`) 与 MCP Server `p12_plugin_tools.py --imagequant` 14/14 在 G8441 (debug) 与小米 23046RP50C (`968e9f18`, Android 15, 1.1.0 release 覆盖 1.0.3) 上均通过.
+- [ ] 1.1.0 公开发布前补测 x86_64 模拟器, ColorOS 与 16 KB 设备上的工具服务, 并经 `appendDigestToReleasedFiles` 生成完整发布矩阵.

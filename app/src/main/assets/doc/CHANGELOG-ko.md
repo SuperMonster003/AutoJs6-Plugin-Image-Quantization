@@ -4,6 +4,13 @@
 
 ******
 
+# v1.1.0
+
+###### 2026/10/16
+
+* `기능` 플러그인 도구 imagequant_quantize, MCP, Agent 및 스크립트 API plugins.tools 에서 이미지나 화면을 팔레트 PNG 로 양자화: 옵션은 images.quantize 와 같고 (quality / minQuality / maxQuality, maxColors, speed, ditheringLevel, posterizeBits, preserveAlpha), PNG 는 AutoJs6 가 작업 디렉터리에 저장하며 결과에 파일 크기, 도달한 품질과 양자화 오차가 포함됨; 양자화는 플러그인 자체 프로세스에서 실행되며 1600만 픽셀 또는 256 MiB 작업 메모리를 넘는 이미지는 거부 (AutoJs6 6.8.0 이상 필요)
+* `의존성` AutoJs6 플러그인 도구 계약 AAR 추가 (계약 버전 1, 고정된 AutoJs6 소스 리비전에서 빌드하고 길이와 SHA-256 검증)
+
 # v1.0.4
 
 ###### 2026/10/05

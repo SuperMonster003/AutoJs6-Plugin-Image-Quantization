@@ -65,6 +65,17 @@
             </intent-filter>
         </service>
 
+        <!-- AutoJs6 plugin tool contract v1 (MCP Server roadmap P12): imagequant_quantize, in a process of its own. -->
+        <service
+            android:name=".tool.ImageQuantToolService"
+            android:exported="true"
+            android:permission="org.autojs.permission.PLUGIN"
+            android:process=":tool">
+            <intent-filter>
+                <action android:name="org.autojs.plugin.TOOL_PROVIDER" />
+            </intent-filter>
+        </service>
+
     </application>
 
 </manifest>

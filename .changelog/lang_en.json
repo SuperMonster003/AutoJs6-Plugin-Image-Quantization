@@ -5,6 +5,15 @@
   "changelog_label_improvement": "Improvement",
   "changelog_label_dependency": "Dependency",
   "$data": {
+    "v1.1.0": {
+      "released_date": "2026/10/16",
+      "feature": [
+        "Plugin tool imagequant_quantize, letting MCP, Agent and the script API plugins.tools quantize an image or the screen into a palette PNG: the options are those of images.quantize (quality / minQuality / maxQuality, maxColors, speed, ditheringLevel, posterizeBits, preserveAlpha), AutoJs6 writes the PNG into the working directory, and the result reports its size, the quality reached and the quantization error; quantization runs in the plugin's own process and refuses images above 16 megapixels or 256 MiB of working memory (requires AutoJs6 6.8.0 or later)"
+      ],
+      "dependency": [
+        "Add the AutoJs6 plugin tool contract AAR (contract version 1, built from a pinned AutoJs6 source revision, with its length and SHA-256 verified)"
+      ]
+    },
     "v1.0.4": {
       "released_date": "2026/10/05",
       "improvement": [

@@ -4,6 +4,13 @@
 
 ******
 
+# v1.1.0
+
+###### 2026/10/16
+
+* `新增` 外掛程式工具 imagequant_quantize, 用於讓 MCP, Agent 與腳本 API plugins.tools 把圖片或螢幕量化為調色盤 PNG: 選項與 images.quantize 相同 (quality / minQuality / maxQuality, maxColors, speed, ditheringLevel, posterizeBits, preserveAlpha), PNG 由 AutoJs6 寫入工作目錄, 結果附檔案大小, 達到的品質與量化誤差; 量化在外掛程式自身的進程中執行, 超過 1600 萬像素或 256 MiB 工作記憶體時拒絕 (需要 AutoJs6 6.8.0 或以上版本)
+* `依賴` 附加 AutoJs6 外掛程式工具契約 AAR (契約版本 1, 由固定的 AutoJs6 原始碼修訂構建, 並校驗長度與 SHA-256)
+
 # v1.0.4
 
 ###### 2026/10/05

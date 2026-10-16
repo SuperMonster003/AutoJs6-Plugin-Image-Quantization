@@ -5,6 +5,15 @@
   "changelog_label_improvement": "Улучшение",
   "changelog_label_dependency": "Зависимость",
   "$data": {
+    "v1.1.0": {
+      "released_date": "2026/10/16",
+      "feature": [
+        "Инструмент плагина imagequant_quantize, чтобы MCP, Agent и API скриптов plugins.tools квантовали изображение или экран в палитровый PNG: параметры те же, что у images.quantize (quality / minQuality / maxQuality, maxColors, speed, ditheringLevel, posterizeBits, preserveAlpha), AutoJs6 записывает PNG в рабочий каталог, а результат сообщает его размер, достигнутое качество и ошибку квантования; квантование выполняется в собственном процессе плагина и отклоняет изображения больше 16 мегапикселей или требующие более 256 MiB рабочей памяти (требуется AutoJs6 6.8.0 или новее)"
+      ],
+      "dependency": [
+        "Добавлен AAR контракта инструментов плагинов AutoJs6 (версия контракта 1, собран из зафиксированной ревизии исходного кода AutoJs6, длина и SHA-256 проверены)"
+      ]
+    },
     "v1.0.4": {
       "released_date": "2026/10/05",
       "improvement": [

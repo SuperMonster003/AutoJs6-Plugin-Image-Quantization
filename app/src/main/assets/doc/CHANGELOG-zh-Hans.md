@@ -4,6 +4,13 @@
 
 ******
 
+# v1.1.0
+
+###### 2026/10/16
+
+* `新增` 插件工具 imagequant_quantize, 用于让 MCP, Agent 与脚本 API plugins.tools 把图片或屏幕量化为调色板 PNG: 选项与 images.quantize 相同 (quality / minQuality / maxQuality, maxColors, speed, ditheringLevel, posterizeBits, preserveAlpha), PNG 由 AutoJs6 写入工作目录, 结果附体积, 达到的质量与量化误差; 量化在插件自身进程中运行, 超过 1600 万像素或 256 MiB 工作内存时拒绝 (需要 AutoJs6 6.8.0 及以上版本)
+* `依赖` 附加 AutoJs6 插件工具契约 AAR (契约版本 1, 从固定的 AutoJs6 源码修订构建, 并校验长度与 SHA-256)
+
 # v1.0.4
 
 ###### 2026/10/05

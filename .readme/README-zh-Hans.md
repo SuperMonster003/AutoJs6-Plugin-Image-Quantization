@@ -67,6 +67,7 @@ Image Quantization 是一个给 AutoJs6 使用的原生运行时插件. 它把 p
 - 原生高性能: 核心通过 NDK 以 C/C++ 原生代码运行, 处理速度快, 内存占用可控.
 - 全架构覆盖: 提供 arm64-v8a, armeabi-v7a, x86, x86_64 单架构包, 以及一个包含全部四种架构的 universal 包.
 - 零界面免打理: 插件不占用桌面入口, 装好并启用即可, 由 AutoJs6 按需发现和调用.
+- 插件工具: AutoJs6 6.8.0 起, MCP, Agent 与脚本 API plugins.tools 可直接调用 imagequant_quantize, 把图片或屏幕量化为写入工作目录的 PNG; 量化在插件自己的进程中运行, 选项与 images.quantize 一致.
 - 开源合规: 完整附带 GPLv3, 上游许可证, 对应源码获取方式和可复现构建材料.
 - 安全加固: JNI 桥接层对输入尺寸, stride, 返回值和原生错误都做了严格校验, 异常输入不会拖垮宿主进程.
 
@@ -167,6 +168,13 @@ x86_64
 
 ### 发行历史
 
+#### v1.1.0
+
+###### 2026/10/16
+
+* `新增` 插件工具 imagequant_quantize, 用于让 MCP, Agent 与脚本 API plugins.tools 把图片或屏幕量化为调色板 PNG: 选项与 images.quantize 相同 (quality / minQuality / maxQuality, maxColors, speed, ditheringLevel, posterizeBits, preserveAlpha), PNG 由 AutoJs6 写入工作目录, 结果附体积, 达到的质量与量化误差; 量化在插件自身进程中运行, 超过 1600 万像素或 256 MiB 工作内存时拒绝 (需要 AutoJs6 6.8.0 及以上版本)
+* `依赖` 附加 AutoJs6 插件工具契约 AAR (契约版本 1, 从固定的 AutoJs6 源码修订构建, 并校验长度与 SHA-256)
+
 #### v1.0.4
 
 ###### 2026/10/05
@@ -180,13 +188,6 @@ x86_64
 
 * `修复` AGP 9.1 构建时的 SDK XML v4 解析警告, 以及 JVM 单元测试误触发 APK 原生库对齐检查的问题 (共享构建插件 1.8.3)
 * `优化` compileSdk/targetSdk 升级至 37 (Android 17)
-
-#### v1.0.2
-
-###### 2026/09/13
-
-* `修复` 版本日期受构建环境语言影响, 未统一使用英文格式的问题
-* `优化` 发布前校验 APK 版本, 签名及变体完整性
 
 ##### 更多发行历史可参阅
 

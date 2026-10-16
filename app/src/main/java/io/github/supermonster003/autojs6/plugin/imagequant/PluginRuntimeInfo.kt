@@ -7,6 +7,8 @@ import android.os.Bundle
 import org.autojs.plugin.common.api.PluginCapabilityKeys
 import org.autojs.plugin.common.api.PluginInfo
 import org.autojs.plugin.imagequant.api.ImageQuantPluginContract
+import org.autojs.plugin.tool.api.PluginToolCapabilityKeys
+import org.autojs.plugin.tool.api.PluginToolContract
 
 internal fun Context.imageQuantPluginInfo(): PluginInfo {
     val packageInfo = packageManager.getPackageInfo(packageName, 0)
@@ -65,6 +67,7 @@ internal fun Context.imageQuantPluginInfo(): PluginInfo {
                 ImageQuantRuntimeCapabilities.META_DATA_OPTIONS_API_VERSION,
                 ImageQuantRuntimeCapabilities.OPTIONS_API_VERSION,
             )
+            putInt(PluginToolCapabilityKeys.CONTRACT_VERSION, PluginToolContract.CONTRACT_VERSION)
         }
     }
 }

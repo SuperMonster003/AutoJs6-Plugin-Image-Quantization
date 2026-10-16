@@ -7,7 +7,12 @@ import java.io.IOException;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Test-only declaration of the JNI surface owned by the AutoJs6 host. */
+/**
+ * The JNI surface that the AutoJs6 host owns under this name; the native library binds its symbols to it. AutoJs6 loads
+ * the library into its own process with its own copy of this class, while this copy lets the plugin use the library in
+ * the plugin process: the plugin tool service (MCP Server roadmap P12, D51) and the instrumented tests. Keep it in step
+ * with the host class; the release build keeps it unrenamed.
+ */
 public final class PngQuantBridge {
 
     public static final class Result {

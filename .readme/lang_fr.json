@@ -25,6 +25,7 @@
     "Performance native: le cœur s'exécute en code natif C/C++ via le NDK, ce qui le rend rapide et maîtrise l'usage mémoire.",
     "Toutes les architectures: des builds à ABI unique pour arm64-v8a, armeabi-v7a, x86 et x86_64, plus un build universal qui contient les quatre.",
     "Aucune interface, aucun entretien: le plugin n'ajoute pas d'icône de lancement; il suffit de l'installer et de l'activer, et AutoJs6 le découvre et l'invoque à la demande.",
+    "Outil de plugin: à partir d'AutoJs6 6.8.0, MCP, Agent et l'API de script plugins.tools appellent imagequant_quantize pour quantifier une image ou l'écran en PNG dans le répertoire de travail; il s'exécute dans le processus du plugin avec les options d'images.quantize.",
     "Ouvert et conforme: livré avec GPLv3, les licences amont, l'offre de source correspondante et des matériaux de build reproductibles.",
     "Renforcé: le pont JNI valide strictement les tailles d'entrée, le stride, les valeurs de retour et les erreurs natives, de sorte qu'une entrée mal formée ne peut pas faire tomber le processus hôte."
   ],

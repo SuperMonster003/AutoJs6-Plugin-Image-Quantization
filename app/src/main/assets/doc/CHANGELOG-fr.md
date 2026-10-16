@@ -4,6 +4,13 @@
 
 ******
 
+# v1.1.0
+
+###### 2026/10/16
+
+* `Fonctionnalité` Outil de plugin imagequant_quantize, pour que MCP, Agent et l'API de script plugins.tools quantifient une image ou l'écran en PNG à palette : les options sont celles d'images.quantize (quality / minQuality / maxQuality, maxColors, speed, ditheringLevel, posterizeBits, preserveAlpha), AutoJs6 écrit le PNG dans le répertoire de travail et le résultat indique sa taille, la qualité atteinte et l'erreur de quantification ; la quantification s'exécute dans le processus du plugin et refuse les images de plus de 16 mégapixels ou demandant plus de 256 MiB de mémoire de travail (AutoJs6 6.8.0 ou ultérieur requis)
+* `Dépendance` Ajout de l'AAR du contrat d'outils de plugin AutoJs6 (version de contrat 1, construit depuis une révision source AutoJs6 figée, longueur et SHA-256 vérifiés)
+
 # v1.0.4
 
 ###### 2026/10/05

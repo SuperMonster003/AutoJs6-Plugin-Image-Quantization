@@ -67,6 +67,7 @@ Image Quantization 是一個給 AutoJs6 使用的原生執行階段插件. 它�
 - 原生高效能: 核心透過 NDK 以 C/C++ 原生程式碼執行, 處理速度快, 記憶體佔用可控.
 - 全架構覆蓋: 提供 arm64-v8a, armeabi-v7a, x86, x86_64 單架構套件, 以及一個包含全部四種架構的 universal 套件.
 - 零介面免打理: 插件不佔用桌面入口, 安裝並啟用即可, 由 AutoJs6 按需探索和呼叫.
+- 插件工具: 自 AutoJs6 6.8.0 起, MCP, Agent 與腳本 API plugins.tools 可直接呼叫 imagequant_quantize, 把圖片或螢幕量化為寫入工作目錄的 PNG; 量化在插件自身的程序中執行, 選項與 images.quantize 一致.
 - 開源合規: 完整附帶 GPLv3, 上游授權, 對應原始碼取得方式和可重現建置材料.
 - 安全加固: JNI 橋接層對輸入尺寸, stride, 回傳值和原生錯誤都做了嚴格驗證, 異常輸入不會拖垮宿主程序.
 
@@ -167,6 +168,13 @@ x86_64
 
 ### 發行歷史
 
+#### v1.1.0
+
+###### 2026/10/16
+
+* `新增` 外掛程式工具 imagequant_quantize, 用於讓 MCP, Agent 與腳本 API plugins.tools 把圖片或螢幕量化為調色盤 PNG: 選項與 images.quantize 相同 (quality / minQuality / maxQuality, maxColors, speed, ditheringLevel, posterizeBits, preserveAlpha), PNG 由 AutoJs6 寫入工作目錄, 結果附檔案大小, 達到的品質與量化誤差; 量化在外掛程式自身的進程中執行, 超過 1600 萬像素或 256 MiB 工作記憶體時拒絕 (需要 AutoJs6 6.8.0 或以上版本)
+* `依賴` 附加 AutoJs6 外掛程式工具契約 AAR (契約版本 1, 由固定的 AutoJs6 原始碼修訂構建, 並校驗長度與 SHA-256)
+
 #### v1.0.4
 
 ###### 2026/10/05
@@ -180,13 +188,6 @@ x86_64
 
 * `修復` AGP 9.1 構建時的 SDK XML v4 解析警告及 JVM 單元測試組裝任務誤觸發 APK 原生程式庫對齊檢查的問題 (共用構建外掛 1.8.3)
 * `優化` 將 compileSdk 與 targetSdk 提升到 37 (Android 17), 插件行為不受新目標版本影響
-
-#### v1.0.2
-
-###### 2026/09/13
-
-* `修復` 版本日期保持統一的英文格式
-* `優化` 發佈下載檔案產生前校驗 APK 版本, 簽署與完整變體集合
 
 ##### 更多發行歷史可參閱
 

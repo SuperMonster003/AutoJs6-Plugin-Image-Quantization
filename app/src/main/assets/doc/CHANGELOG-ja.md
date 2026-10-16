@@ -4,6 +4,13 @@
 
 ******
 
+# v1.1.0
+
+###### 2026/10/16
+
+* `機能` プラグインツール imagequant_quantize, MCP, Agent とスクリプト API plugins.tools から画像や画面をパレット PNG に量子化: オプションは images.quantize と同じ (quality / minQuality / maxQuality, maxColors, speed, ditheringLevel, posterizeBits, preserveAlpha) で, PNG は AutoJs6 が作業ディレクトリに書き込み, 結果にはファイルサイズ, 到達した品質と量子化誤差を含む; 量子化はプラグイン自身のプロセスで実行し, 1600 万画素または 256 MiB の作業メモリを超える画像は拒否 (AutoJs6 6.8.0 以降が必要)
+* `依存関係` AutoJs6 プラグインツール契約 AAR を追加 (契約バージョン 1, 固定した AutoJs6 ソースリビジョンからビルドし, 長さと SHA-256 を検証)
+
 # v1.0.4
 
 ###### 2026/10/05

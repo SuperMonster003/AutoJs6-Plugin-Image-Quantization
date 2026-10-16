@@ -67,6 +67,7 @@ Le fichier perd `1,692,389` octets, soit `70.03%`. Le plugin rapporte une qualit
 - Performance native: le cœur s'exécute en code natif C/C++ via le NDK, ce qui le rend rapide et maîtrise l'usage mémoire.
 - Toutes les architectures: des builds à ABI unique pour arm64-v8a, armeabi-v7a, x86 et x86_64, plus un build universal qui contient les quatre.
 - Aucune interface, aucun entretien: le plugin n'ajoute pas d'icône de lancement; il suffit de l'installer et de l'activer, et AutoJs6 le découvre et l'invoque à la demande.
+- Outil de plugin: à partir d'AutoJs6 6.8.0, MCP, Agent et l'API de script plugins.tools appellent imagequant_quantize pour quantifier une image ou l'écran en PNG dans le répertoire de travail; il s'exécute dans le processus du plugin avec les options d'images.quantize.
 - Ouvert et conforme: livré avec GPLv3, les licences amont, l'offre de source correspondante et des matériaux de build reproductibles.
 - Renforcé: le pont JNI valide strictement les tailles d'entrée, le stride, les valeurs de retour et les erreurs natives, de sorte qu'une entrée mal formée ne peut pas faire tomber le processus hôte.
 
@@ -167,6 +168,13 @@ La v1.0.1 fournit déjà un runtime natif de quantification PNG stable. Le lien 
 
 ### Historique des versions
 
+#### v1.1.0
+
+###### 2026/10/16
+
+* `Fonctionnalité` Outil de plugin imagequant_quantize, pour que MCP, Agent et l'API de script plugins.tools quantifient une image ou l'écran en PNG à palette : les options sont celles d'images.quantize (quality / minQuality / maxQuality, maxColors, speed, ditheringLevel, posterizeBits, preserveAlpha), AutoJs6 écrit le PNG dans le répertoire de travail et le résultat indique sa taille, la qualité atteinte et l'erreur de quantification ; la quantification s'exécute dans le processus du plugin et refuse les images de plus de 16 mégapixels ou demandant plus de 256 MiB de mémoire de travail (AutoJs6 6.8.0 ou ultérieur requis)
+* `Dépendance` Ajout de l'AAR du contrat d'outils de plugin AutoJs6 (version de contrat 1, construit depuis une révision source AutoJs6 figée, longueur et SHA-256 vérifiés)
+
 #### v1.0.4
 
 ###### 2026/10/05
@@ -180,13 +188,6 @@ La v1.0.1 fournit déjà un runtime natif de quantification PNG stable. Le lien 
 
 * `Correctif` Avertissements de lecture SDK XML v4 avec AGP 9.1 et contrôles d'alignement natif des APK déclenchés par erreur lors de l'assemblage des tests unitaires JVM, avec les plugins de compilation partagés 1.8.3
 * `Amélioration` compileSdk et targetSdk passent à 37 (Android 17) ; le comportement du plugin ne dépend pas de la nouvelle cible
-
-#### v1.0.2
-
-###### 2026/09/13
-
-* `Correctif` Les dates de version utilisent un format anglais uniforme
-* `Amélioration` Validation des versions, signatures et variantes complètes des APK avant la création des fichiers à télécharger
 
 ##### Pour plus d'historique des versions
 

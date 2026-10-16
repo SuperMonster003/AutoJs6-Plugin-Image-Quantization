@@ -67,6 +67,7 @@ At 100%, slight dither grain is visible in the smooth sky and defocused foliage,
 - Native performance: the core runs as native C/C++ code through the NDK, so it is fast and keeps memory usage in check.
 - Every architecture: single-ABI builds for arm64-v8a, armeabi-v7a, x86, and x86_64, plus one universal build that contains all four.
 - No UI, no upkeep: the plugin adds no launcher entry; just install and enable it, and AutoJs6 discovers and invokes it on demand.
+- Plugin tool: from AutoJs6 6.8.0, MCP, Agent, and the script API plugins.tools can call imagequant_quantize to quantize an image or the screen into a PNG in the working directory; it runs in the plugin's own process with the options of images.quantize.
 - Open and compliant: ships with GPLv3, the upstream licenses, the corresponding source offer, and reproducible build materials.
 - Hardened: the JNI bridge strictly validates input sizes, stride, return values, and native errors, so malformed input cannot take down the host process.
 
@@ -167,6 +168,13 @@ v1.0.1 already delivers a stable native PNG quantization runtime. The link below
 
 ### Release history
 
+#### v1.1.0
+
+###### 2026/10/16
+
+* `Feature` Plugin tool imagequant_quantize, letting MCP, Agent and the script API plugins.tools quantize an image or the screen into a palette PNG: the options are those of images.quantize (quality / minQuality / maxQuality, maxColors, speed, ditheringLevel, posterizeBits, preserveAlpha), AutoJs6 writes the PNG into the working directory, and the result reports its size, the quality reached and the quantization error; quantization runs in the plugin's own process and refuses images above 16 megapixels or 256 MiB of working memory (requires AutoJs6 6.8.0 or later)
+* `Dependency` Add the AutoJs6 plugin tool contract AAR (contract version 1, built from a pinned AutoJs6 source revision, with its length and SHA-256 verified)
+
 #### v1.0.4
 
 ###### 2026/10/05
@@ -180,13 +188,6 @@ v1.0.1 already delivers a stable native PNG quantization runtime. The link below
 
 * `Fix` SDK XML v4 parsing warnings with AGP 9.1 and APK native alignment checks incorrectly triggered by JVM unit-test assembly tasks, using shared build plugins 1.8.3
 * `Improvement` Raise compileSdk and targetSdk to 37 (Android 17); the plugin's behavior does not depend on the new target
-
-#### v1.0.2
-
-###### 2026/09/13
-
-* `Fix` Version dates use a consistent English format
-* `Improvement` Validate release APK versions, signing and the complete variant set before creating download artifacts
 
 ##### For more release history
 
