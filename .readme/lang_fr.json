@@ -85,5 +85,37 @@
   "p_license_assets": "Chaque APK contient `GPL-3.0.txt`, `libimagequant-COPYRIGHT`, `libpng-LICENSE`, `android-ndk-r26b-llvm-NOTICE`, `SOURCE-OFFER.md` et `BUILD-SOURCE.md` sous `assets/licenses/imagequant/`. Le code source natif correspondant complet se trouve dans `app/src/main/cpp/`.",
   "h3_resource_layout": "Structure des ressources",
   "p_resource_layout": "`strings.xml` contient les descriptions localisées du plugin; `plugin_instruction.md` contient les instructions d'utilisation affichées par l'hôte. README et CHANGELOG sont générés depuis des sources JSON par `.python/generate_markdown.py`, et la sortie CHANGELOG complète est écrite dans `app/src/main/assets/doc/`",
-  "h3_links": "Liens"
+  "h3_links": "Liens",
+  "instruction_p_what": "Le plugin Image Quantization ajoute à AutoJs6 la quantification PNG (compression avec perte): il convertit les PNG en couleurs vraies en PNG à palette, avec moins de couleurs et des fichiers plus petits, presque sans différence visible. Il utilise libimagequant, le moteur de pngquant, n'a pas d'interface propre et AutoJs6 l'appelle automatiquement au besoin.",
+  "instruction_h3_start": "Prise en main",
+  "instruction_start_steps": [
+    "Vérifiez que ce plugin est activé dans le Centre des plugins d'AutoJs6.",
+    "Appelez `images.quantizeToFile` ou `images.quantize` dans un script pour compresser un PNG. Des exemples suivent."
+  ],
+  "instruction_h3_script": "Utilisation dans les scripts",
+  "instruction_p_script": "Quantifiez une image directement dans un fichier et vérifiez la qualité et la taille obtenues:",
+  "instruction_p_script_bytes": "Pour vérifier la qualité avant de décider d'enregistrer, utilisez `images.quantize`, qui renvoie les octets encodés:",
+  "instruction_script_notes": [
+    "`maxColors` fixe le nombre de couleurs de la palette (2 - 256), `maxQuality` et `minQuality` la plage de qualité (0 - 100); un `minQuality` impossible à atteindre lève une exception.",
+    "`speed` va de 1 à 10, une valeur plus basse donnant une meilleure qualité mais un traitement plus long; `ditheringLevel` va de 0 à 1 et fixe l'intensité du tramage.",
+    "AutoJs6 utilise aussi ce plugin lorsque `images.save`, `images.compress` et les méthodes similaires sont appelées au format PNG avec une qualité différente de 100; `images.compress` utilise par défaut le PNG avec une qualité de 60.",
+    "MCP Server, Agent et `plugins.tools` peuvent appeler l'outil `imagequant_quantize` de ce plugin, qui accepte les mêmes options que `images.quantize`."
+  ],
+  "instruction_h3_requirements": "Prérequis",
+  "instruction_requirements": [
+    "Android 7.0 ou version ultérieure, AutoJs6 6.8.0 ou version ultérieure.",
+    "Le plugin n'a ni interface ni icône de lancement et ne nécessite aucune autorisation supplémentaire; AutoJs6 ouvre les fichiers image lus et écrits."
+  ],
+  "instruction_h3_faq": "Questions fréquentes",
+  "instruction_faq": [
+    {
+      "q": "Raisons pour lesquelles l'ancienne version reste utilisée après une mise à jour du plugin",
+      "a": "Une fois chargé, le moteur de quantification reste dans le processus d'AutoJs6; la mise à jour du plugin ne remplace donc pas la version en cours d'utilisation. Quittez complètement AutoJs6 puis relancez-le pour que la nouvelle version prenne effet."
+    },
+    {
+      "q": "Raisons pour lesquelles la quantification lève une exception",
+      "a": "Causes fréquentes: ce plugin est désactivé dans le Centre des plugins ou incompatible avec AutoJs6; l'image dépasse 16 millions de pixels ou nécessite plus de 256 Mio de mémoire; un `minQuality` est fixé que le nombre de couleurs ne permet pas d'atteindre. Dans les deux derniers cas, ajustez `maxPixels`, `maxMemoryBytes`, `maxColors` ou `minQuality`."
+    }
+  ],
+  "instruction_p_more": "Toutes les options et valeurs de retour sont décrites dans la section \"Enregistrement et compression\" de [Documentation AutoJs6 > Images]({{ autojs6_docs_url }}#/image); les autres informations se trouvent sur la [page du projet]({{ repo_url }})."
 }

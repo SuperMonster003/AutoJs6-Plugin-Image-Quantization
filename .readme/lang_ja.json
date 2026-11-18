@@ -85,5 +85,37 @@
   "p_license_assets": "各 APK の `assets/licenses/imagequant/` には `GPL-3.0.txt`, `libimagequant-COPYRIGHT`, `libpng-LICENSE`, `android-ndk-r26b-llvm-NOTICE`, `SOURCE-OFFER.md`, `BUILD-SOURCE.md` が含まれます. 完全な対応ネイティブソースは `app/src/main/cpp/` にあります.",
   "h3_resource_layout": "リソース構成",
   "p_resource_layout": "`strings.xml` にはローカライズされたプラグイン説明が含まれます; `plugin_instruction.md` にはホスト側で表示される使用説明が含まれます. README と CHANGELOG は `.python/generate_markdown.py` により JSON ソースから生成され, 完全な CHANGELOG は `app/src/main/assets/doc/` に出力されます",
-  "h3_links": "リンク"
+  "h3_links": "リンク",
+  "instruction_p_what": "Image Quantization プラグインは AutoJs6 に PNG 量子化 (非可逆圧縮) を追加します. 見た目をほぼ変えずに, フルカラーの PNG を色数が少なくファイルサイズの小さいパレット PNG に変換します. pngquant と同じエンジン libimagequant を使用し, 独立した画面はなく, AutoJs6 が必要に応じて自動で呼び出します.",
+  "instruction_h3_start": "はじめに",
+  "instruction_start_steps": [
+    "AutoJs6 のプラグインセンターで本プラグインが有効になっていることを確認します.",
+    "スクリプトで `images.quantizeToFile` または `images.quantize` を呼び出して PNG を圧縮します. 例は以下を参照してください."
+  ],
+  "instruction_h3_script": "スクリプトでの使い方",
+  "instruction_p_script": "画像を量子化してそのままファイルに書き込み, 実際の品質と出力サイズを確認します:",
+  "instruction_p_script_bytes": "品質を確認してから保存するかどうかを決めるには, エンコード済みのバイト列を返す `images.quantize` を使います:",
+  "instruction_script_notes": [
+    "`maxColors` はパレットの色数 (2 - 256), `maxQuality` と `minQuality` は品質の範囲 (0 - 100) を設定します. 達成できない `minQuality` を設定すると例外が発生します.",
+    "`speed` は 1 - 10 で, 小さいほど品質が高くなりますが時間がかかります. `ditheringLevel` は 0 - 1 でディザリングの強さを設定します.",
+    "PNG 形式で品質が 100 以外の `images.save`, `images.compress` などを呼び出したときも, AutoJs6 は本プラグインを使用します. `images.compress` の既定値は PNG, 品質 60 です.",
+    "MCP Server, Agent, `plugins.tools` から本プラグインのツール `imagequant_quantize` を呼び出せます. オプションは `images.quantize` と同じです."
+  ],
+  "instruction_h3_requirements": "動作要件",
+  "instruction_requirements": [
+    "Android 7.0 以降, AutoJs6 6.8.0 以降.",
+    "プラグインには画面もランチャーアイコンもなく, 追加の権限は不要です. 読み書きする画像ファイルは AutoJs6 が開きます."
+  ],
+  "instruction_h3_faq": "よくある質問",
+  "instruction_faq": [
+    {
+      "q": "プラグインを更新しても古いバージョンが使われる理由",
+      "a": "量子化エンジンは一度読み込まれると AutoJs6 のプロセスに残るため, プラグインを更新しても使用中のバージョンは置き換わりません. AutoJs6 を完全に終了して再起動すると, 新しいバージョンが有効になります."
+    },
+    {
+      "q": "量子化で例外が発生する理由",
+      "a": "主な原因は次のとおりです: 本プラグインがプラグインセンターでオフになっているか AutoJs6 と互換性がない. 画像が 1600 万ピクセルを超えるか, 必要なメモリーが 256 MiB を超える. 色数では達成できない `minQuality` を設定している. 後の 2 つは `maxPixels`, `maxMemoryBytes`, `maxColors`, `minQuality` を調整してください."
+    }
+  ],
+  "instruction_p_more": "すべてのオプションと戻り値は [AutoJs6 ドキュメント > 画像]({{ autojs6_docs_url }}#/image) の \"保存と圧縮\" の節を, その他の情報は [プロジェクトホームページ]({{ repo_url }}) を参照してください."
 }

@@ -85,5 +85,37 @@
   "p_license_assets": "每个 APK 均包含 `assets/licenses/imagequant/GPL-3.0.txt`, `libimagequant-COPYRIGHT`, `libpng-LICENSE`, `android-ndk-r26b-llvm-NOTICE`, `SOURCE-OFFER.md` 和 `BUILD-SOURCE.md`. 完整的对应原生源码位于 `app/src/main/cpp/`.",
   "h3_resource_layout": "资源结构",
   "p_resource_layout": "`strings.xml` 提供插件描述本地化; `plugin_instruction.md` 提供宿主侧展示的插件说明. README 与 CHANGELOG 由 `.python/generate_markdown.py` 根据 JSON 源文件生成, 完整 CHANGELOG 输出到 `app/src/main/assets/doc/`",
-  "h3_links": "相关链接"
+  "h3_links": "相关链接",
+  "instruction_p_what": "Image Quantization 插件为 AutoJs6 提供 PNG 量化 (有损压缩): 在肉眼几乎看不出差别的前提下, 把真彩色 PNG 转换为颜色更少, 体积更小的调色板 PNG. 它使用 pngquant 所用的引擎 libimagequant, 没有独立界面, 由 AutoJs6 在需要时自动调用.",
+  "instruction_h3_start": "开始使用",
+  "instruction_start_steps": [
+    "确认 AutoJs6 插件中心里本插件已启用.",
+    "在脚本中调用 `images.quantizeToFile` 或 `images.quantize` 压缩 PNG, 示例见下文."
+  ],
+  "instruction_h3_script": "在脚本中使用",
+  "instruction_p_script": "把图片量化后直接写入文件, 并查看实际质量与输出体积:",
+  "instruction_p_script_bytes": "需要先查看质量再决定是否保存时, 使用 `images.quantize`, 它返回编码后的字节:",
+  "instruction_script_notes": [
+    "`maxColors` 设置调色板颜色数 (2 - 256), `maxQuality` 与 `minQuality` 设置质量区间 (0 - 100); 设置了 `minQuality` 而无法达到时会抛出异常.",
+    "`speed` 取 1 - 10, 数值越小质量越高但耗时越长; `ditheringLevel` 取 0 - 1, 设置抖动强度.",
+    "以 PNG 格式且质量不为 100 调用 `images.save`, `images.compress` 等方法时, AutoJs6 也会使用本插件; `images.compress` 默认即为 PNG 与质量 60.",
+    "MCP Server, Agent 与 `plugins.tools` 可以调用本插件提供的工具 `imagequant_quantize`, 选项与 `images.quantize` 相同."
+  ],
+  "instruction_h3_requirements": "运行要求",
+  "instruction_requirements": [
+    "Android 7.0 或更高版本, AutoJs6 6.8.0 或更高版本.",
+    "插件没有界面与启动器图标, 不需要额外权限; 读写的图片文件由 AutoJs6 打开."
+  ],
+  "instruction_h3_faq": "常见问题",
+  "instruction_faq": [
+    {
+      "q": "更新插件后仍在使用旧版本的原因",
+      "a": "量化引擎一旦加载就会随 AutoJs6 进程保留, 更新插件不会替换正在使用的旧版本. 完全退出并重新启动 AutoJs6 后, 新版本即可生效."
+    },
+    {
+      "q": "量化时抛出异常的原因",
+      "a": "常见原因有: 本插件在插件中心被关闭或与 AutoJs6 不兼容; 图片超过 1600 万像素或所需内存超过 256 MiB; 设置了 `minQuality` 而颜色数不足以达到. 后两种情况可以调整 `maxPixels`, `maxMemoryBytes`, `maxColors` 或 `minQuality`."
+    }
+  ],
+  "instruction_p_more": "全部选项与返回值见 [AutoJs6 文档 > 图像]({{ autojs6_docs_url }}#/image) 的 \"保存与压缩\" 一节, 其他信息见 [项目主页]({{ repo_url }})."
 }
