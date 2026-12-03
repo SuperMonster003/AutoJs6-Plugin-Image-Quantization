@@ -170,7 +170,7 @@ v1.0.1 already delivers a stable native PNG quantization runtime. The link below
 
 #### v1.1.1
 
-###### 2026/12/03
+###### 2026/12/04
 
 * `Improvement` Rewrote the instructions shown in Plugin Center in four parts: getting started, using it in scripts, requirements and FAQ
 * `Improvement` Updated the links to autojs6.com to their GitHub addresses (the domain expires in March 2027)

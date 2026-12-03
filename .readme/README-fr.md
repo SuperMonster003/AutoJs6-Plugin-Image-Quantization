@@ -170,7 +170,7 @@ La v1.0.1 fournit déjà un runtime natif de quantification PNG stable. Le lien 
 
 #### v1.1.1
 
-###### 2026/12/03
+###### 2026/12/04
 
 * `Amélioration` Réécriture des instructions affichées dans le Centre des plugins en quatre parties: prise en main, utilisation dans les scripts, prérequis et questions fréquentes
 * `Amélioration` Remplacement des liens vers autojs6.com par leurs adresses GitHub (ce domaine expire en mars 2027)
