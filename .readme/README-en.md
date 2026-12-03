@@ -168,6 +168,13 @@ v1.0.1 already delivers a stable native PNG quantization runtime. The link below
 
 ### Release history
 
+#### v1.1.1
+
+###### 2026/12/03
+
+* `Improvement` Rewrote the instructions shown in Plugin Center in four parts: getting started, using it in scripts, requirements and FAQ
+* `Improvement` Updated the links to autojs6.com to their GitHub addresses (the domain expires in March 2027)
+
 #### v1.1.0
 
 ###### 2026/10/16
@@ -181,13 +188,6 @@ v1.0.1 already delivers a stable native PNG quantization runtime. The link below
 
 * `Improvement` Plugin Center icons use the sizes, positions, light and dark artwork, and circular backgrounds adjusted in Icon Studio, retaining reproducible sources and parameters
 * `Improvement` Android App info icons share Icon Studio artwork and light/dark backgrounds while preserving transparent Plugin Center artwork and existing launcher choices
-
-#### v1.0.3
-
-###### 2026/09/19
-
-* `Fix` SDK XML v4 parsing warnings with AGP 9.1 and APK native alignment checks incorrectly triggered by JVM unit-test assembly tasks, using shared build plugins 1.8.3
-* `Improvement` Raise compileSdk and targetSdk to 37 (Android 17); the plugin's behavior does not depend on the new target
 
 ##### For more release history
 

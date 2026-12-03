@@ -168,6 +168,13 @@ La v1.0.1 ya entrega un runtime nativo de cuantización PNG estable. El enlace d
 
 ### Historial de versiones
 
+#### v1.1.1
+
+###### 2026/12/03
+
+* `Mejora` Se reescribieron las instrucciones del Centro de plugins en cuatro partes: primeros pasos, uso en scripts, requisitos y preguntas frecuentes
+* `Mejora` Se reemplazaron los enlaces a autojs6.com por sus direcciones en GitHub (el dominio caduca en marzo de 2027)
+
 #### v1.1.0
 
 ###### 2026/10/16
@@ -181,13 +188,6 @@ La v1.0.1 ya entrega un runtime nativo de cuantización PNG estable. El enlace d
 
 * `Mejora` Los iconos del centro de plugins usan los tamaños, posiciones, imágenes claras y oscuras y fondos circulares ajustados en Icon Studio, conservando fuentes y parámetros reproducibles
 * `Mejora` Los iconos de información de la aplicación de Android comparten las imágenes y los fondos claros y oscuros de Icon Studio, conservando las imágenes transparentes del centro de plugins y las opciones del lanzador
-
-#### v1.0.3
-
-###### 2026/09/19
-
-* `Corrección` Advertencias de lectura de SDK XML v4 con AGP 9.1 y comprobaciones de alineación nativa de APK activadas por error al ensamblar pruebas unitarias JVM, mediante los plugins de compilación compartidos 1.8.3
-* `Mejora` compileSdk y targetSdk suben a 37 (Android 17); el comportamiento del plugin no depende del nuevo objetivo
 
 ##### Para ver más historial de versiones
 
