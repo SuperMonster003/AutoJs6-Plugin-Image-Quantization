@@ -46,4 +46,4 @@ if (result.quality >= 70) {
 
 常见原因有: 本插件在插件中心被关闭或与 AutoJs6 不兼容; 图片超过 1600 万像素或所需内存超过 256 MiB; 设置了 `minQuality` 而颜色数不足以达到. 后两种情况可以调整 `maxPixels`, `maxMemoryBytes`, `maxColors` 或 `minQuality`.
 
-全部选项与返回值见 [AutoJs6 文档 > 图像](https://docs.autojs6.com/#/image) 的 "保存与压缩" 一节, 其他信息见 [项目主页](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization).
+全部选项与返回值见 [AutoJs6 文档 > 图像](https://supermonster003.github.io/AutoJs6-Documentation/#/image) 的 "保存与压缩" 一节, 其他信息见 [项目主页](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization).

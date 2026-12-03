@@ -46,4 +46,4 @@ if (result.quality >= 70) {
 
 흔한 원인은 다음과 같습니다: 이 플러그인이 플러그인 센터에서 꺼져 있거나 AutoJs6 와 호환되지 않음, 이미지가 1600만 픽셀을 넘거나 필요한 메모리가 256 MiB 를 넘음, 색 수로는 도달할 수 없는 `minQuality` 를 설정함. 뒤의 두 경우에는 `maxPixels`, `maxMemoryBytes`, `maxColors` 또는 `minQuality` 를 조정하세요.
 
-모든 옵션과 반환값은 [AutoJs6 문서 > 이미지](https://docs.autojs6.com/#/image) 의 "저장과 압축" 절을, 기타 정보는 [프로젝트 홈페이지](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization) 를 참고하세요.
+모든 옵션과 반환값은 [AutoJs6 문서 > 이미지](https://supermonster003.github.io/AutoJs6-Documentation/#/image) 의 "저장과 압축" 절을, 기타 정보는 [프로젝트 홈페이지](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization) 를 참고하세요.

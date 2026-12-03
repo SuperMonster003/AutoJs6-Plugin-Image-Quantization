@@ -214,7 +214,7 @@ app/src/main/assets/doc/CHANGELOG-*.md
 
 ### Liens
 
-- [AutoJs6](https://docs.autojs6.com/)
+- [AutoJs6](https://supermonster003.github.io/AutoJs6-Documentation/)
 - [libimagequant 2.17.0](https://github.com/ImageOptim/libimagequant/tree/2.17.0)
 - [libpng 1.6.49](https://github.com/pnggroup/libpng/tree/v1.6.49)
 

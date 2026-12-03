@@ -46,4 +46,4 @@ if (result.quality >= 70) {
 
 من الأسباب الشائعة: هذا المكون معطل في مركز الإضافات أو غير متوافق مع AutoJs6; أو تتجاوز الصورة 16 مليون بكسل أو تحتاج إلى أكثر من 256 MiB من الذاكرة; أو ضبط `minQuality` لا يبلغه عدد الألوان. في الحالتين الأخيرتين عدّل `maxPixels` أو `maxMemoryBytes` أو `maxColors` أو `minQuality`.
 
-راجع قسم "الحفظ والضغط" في [وثائق AutoJs6 > الصور](https://docs.autojs6.com/#/image) لجميع الخيارات والقيم المعادة, و [صفحة المشروع](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization) لمعلومات أخرى.
+راجع قسم "الحفظ والضغط" في [وثائق AutoJs6 > الصور](https://supermonster003.github.io/AutoJs6-Documentation/#/image) لجميع الخيارات والقيم المعادة, و [صفحة المشروع](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization) لمعلومات أخرى.

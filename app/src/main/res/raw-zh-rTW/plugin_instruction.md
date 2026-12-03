@@ -46,4 +46,4 @@ if (result.quality >= 70) {
 
 常見原因有: 本外掛在外掛中心被關閉或與 AutoJs6 不相容; 圖片超過 1600 萬像素或所需記憶體超過 256 MiB; 設定了 `minQuality` 而顏色數不足以達到. 後兩種情況可以調整 `maxPixels`, `maxMemoryBytes`, `maxColors` 或 `minQuality`.
 
-全部選項與回傳值見 [AutoJs6 文件 > 影像](https://docs.autojs6.com/#/image) 的 "儲存與壓縮" 一節, 其他資訊見 [專案主頁](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization).
+全部選項與回傳值見 [AutoJs6 文件 > 影像](https://supermonster003.github.io/AutoJs6-Documentation/#/image) 的 "儲存與壓縮" 一節, 其他資訊見 [專案主頁](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization).

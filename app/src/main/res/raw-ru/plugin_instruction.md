@@ -46,4 +46,4 @@ if (result.quality >= 70) {
 
 Частые причины: плагин выключен в Центре плагинов или несовместим с AutoJs6; изображение больше 16 миллионов пикселей или требует более 256 МиБ памяти; задан `minQuality`, которого нельзя достичь при данном числе цветов. В двух последних случаях измените `maxPixels`, `maxMemoryBytes`, `maxColors` или `minQuality`.
 
-Все параметры и возвращаемые значения описаны в разделе "Сохранение и сжатие" [документации AutoJs6 > Изображения](https://docs.autojs6.com/#/image), другие сведения см. на [странице проекта](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization).
+Все параметры и возвращаемые значения описаны в разделе "Сохранение и сжатие" [документации AutoJs6 > Изображения](https://supermonster003.github.io/AutoJs6-Documentation/#/image), другие сведения см. на [странице проекта](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization).

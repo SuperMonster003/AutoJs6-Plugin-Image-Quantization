@@ -46,4 +46,4 @@ Once loaded, the quantization engine stays in the AutoJs6 process, so updating t
 
 Common causes are: this plugin is turned off in the Plugin Center or not compatible with AutoJs6; the image has more than 16 million pixels or needs more than 256 MiB of memory; a `minQuality` is set that the color count cannot reach. For the last two, adjust `maxPixels`, `maxMemoryBytes`, `maxColors` or `minQuality`.
 
-See the "Save and compress" section of [AutoJs6 documentation > Images](https://docs.autojs6.com/#/image) for all options and return values, and the [project homepage](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization) for other information.
+See the "Save and compress" section of [AutoJs6 documentation > Images](https://supermonster003.github.io/AutoJs6-Documentation/#/image) for all options and return values, and the [project homepage](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization) for other information.

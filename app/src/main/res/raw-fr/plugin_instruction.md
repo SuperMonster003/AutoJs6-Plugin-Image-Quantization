@@ -46,4 +46,4 @@ Une fois chargé, le moteur de quantification reste dans le processus d'AutoJs6;
 
 Causes fréquentes: ce plugin est désactivé dans le Centre des plugins ou incompatible avec AutoJs6; l'image dépasse 16 millions de pixels ou nécessite plus de 256 Mio de mémoire; un `minQuality` est fixé que le nombre de couleurs ne permet pas d'atteindre. Dans les deux derniers cas, ajustez `maxPixels`, `maxMemoryBytes`, `maxColors` ou `minQuality`.
 
-Toutes les options et valeurs de retour sont décrites dans la section "Enregistrement et compression" de [Documentation AutoJs6 > Images](https://docs.autojs6.com/#/image); les autres informations se trouvent sur la [page du projet](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization).
+Toutes les options et valeurs de retour sont décrites dans la section "Enregistrement et compression" de [Documentation AutoJs6 > Images](https://supermonster003.github.io/AutoJs6-Documentation/#/image); les autres informations se trouvent sur la [page du projet](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization).
