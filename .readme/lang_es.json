@@ -77,7 +77,7 @@
   "p_build": "Compila ambas variantes, ejecuta las pruebas JVM y aplica las verificaciones de APK, ELF, JNI, metadatos y licencias",
   "p_publishable_release_verification": "La verificación de una versión publicable también requiere el archivo `sign.properties`, ignorado por Git",
   "h3_roadmap": "Roadmap",
-  "p_roadmap": "La v1.0.1 ya entrega un runtime nativo de cuantización PNG estable. El enlace de abajo enumera direcciones opcionales futuras (API de scripting, parámetros ajustables, rendimiento, pruebas y más); el estado de las casillas refleja el avance real, y los elementos sin marcar no implican que estén en la versión actual. Consulta la lista completa:",
+  "p_roadmap": "La v1.0.1 ya entrega un runtime nativo de cuantización PNG estable. El enlace de abajo enumera direcciones opcionales (API de scripting, parámetros ajustables, rendimiento, pruebas y más) y su estado; el estado de las casillas refleja el avance real, y los elementos sin marcar no se implementaron. Consulta la lista completa:",
   "h3_release_history": "Historial de versiones",
   "h5_for_more_release_history": "Para ver más historial de versiones",
   "h3_license": "Licencia",

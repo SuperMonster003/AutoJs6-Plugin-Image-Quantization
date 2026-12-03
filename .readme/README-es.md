@@ -162,7 +162,7 @@ La verificación de una versión publicable también requiere el archivo `sign.p
 
 ### Roadmap
 
-La v1.0.1 ya entrega un runtime nativo de cuantización PNG estable. El enlace de abajo enumera direcciones opcionales futuras (API de scripting, parámetros ajustables, rendimiento, pruebas y más); el estado de las casillas refleja el avance real, y los elementos sin marcar no implican que estén en la versión actual. Consulta la lista completa:
+La v1.0.1 ya entrega un runtime nativo de cuantización PNG estable. El enlace de abajo enumera direcciones opcionales (API de scripting, parámetros ajustables, rendimiento, pruebas y más) y su estado; el estado de las casillas refleja el avance real, y los elementos sin marcar no se implementaron. Consulta la lista completa:
 
 - [ROADMAP.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/ROADMAP.md)
 

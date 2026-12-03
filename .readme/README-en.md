@@ -162,7 +162,7 @@ Publishable release verification additionally requires the Git-ignored `sign.pro
 
 ### Roadmap
 
-v1.0.1 already delivers a stable native PNG quantization runtime. The link below lists optional future directions (script API, tunable parameters, performance, testing, and more); the checkbox state reflects real progress, and unchecked items are not implied to be in the current release. See the full list:
+v1.0.1 already delivers a stable native PNG quantization runtime. The link below lists optional directions (script API, tunable parameters, performance, testing, and more) and their status; the checkbox state reflects real progress, and unchecked items were not implemented. See the full list:
 
 - [ROADMAP.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/ROADMAP.md)
 

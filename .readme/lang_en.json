@@ -77,7 +77,7 @@
   "p_build": "Build both variants, run JVM tests, and enforce the APK, ELF, JNI, metadata, and license gates",
   "p_publishable_release_verification": "Publishable release verification additionally requires the Git-ignored `sign.properties` file",
   "h3_roadmap": "Roadmap",
-  "p_roadmap": "v1.0.1 already delivers a stable native PNG quantization runtime. The link below lists optional future directions (script API, tunable parameters, performance, testing, and more); the checkbox state reflects real progress, and unchecked items are not implied to be in the current release. See the full list:",
+  "p_roadmap": "v1.0.1 already delivers a stable native PNG quantization runtime. The link below lists optional directions (script API, tunable parameters, performance, testing, and more) and their status; the checkbox state reflects real progress, and unchecked items were not implemented. See the full list:",
   "h3_release_history": "Release history",
   "h5_for_more_release_history": "For more release history",
   "h3_license": "License",

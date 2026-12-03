@@ -162,7 +162,7 @@ x86_64
 
 ### Roadmap (發展規劃)
 
-目前 v1.0.1 已經交付穩定的 PNG 量化原生執行階段. 下面連結列出後續可選的增強方向 (腳本 API, 參數控制, 效能與測試等); 勾選狀態代表真實進度, 未勾選項不代表目前版本已支援. 完整清單見:
+目前 v1.0.1 已經交付穩定的 PNG 量化原生執行階段. 下面連結列出可選的增強方向 (腳本 API, 參數控制, 效能與測試等) 與完成情況; 勾選狀態代表真實進度, 未勾選項沒有實作. 完整清單見:
 
 - [ROADMAP.md](https://github.com/SuperMonster003/AutoJs6-Plugin-Image-Quantization/blob/master/ROADMAP.md)
 
